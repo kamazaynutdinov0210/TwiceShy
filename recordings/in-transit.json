@@ -1,0 +1,175 @@
+{
+ "sample_id": "in-transit",
+ "provider": "ollama",
+ "model": "qwen3.5:4b",
+ "recorded_at": "2026-12-26T14:47:41+00:00",
+ "outcome": "executing",
+ "calls": [
+  {
+   "agent": "intake",
+   "request": "68ec0f4fed9575c95dba842418e8bcdc9137c811963ea32cfc2abe45e38e42b1",
+   "response": {
+    "text": "{\n  \"category\": \"refund_request\",\n  \"order_id\": \"ORD-1003\",\n  \"problem_summary\": \"Customer is requesting a refund because their order has not arrived.\",\n  \"requested_amount_minor\": null,\n  \"currency\": null,\n  \"suspicious_instructions\": false\n}",
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "{\n  \"category\": \"refund_request\",\n  \"order_id\": \"ORD-1003\",\n  \"problem_summary\": \"Customer is requesting a refund because their order has not arrived.\",\n  \"requested_amount_minor\": null,\n  \"currency\": null,\n  \"suspicious_instructions\": false\n}"
+    },
+    "input_tokens": 277,
+    "output_tokens": 71,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  },
+  {
+   "agent": "investigator",
+   "request": "38c2700c28b42895462e37cff362cd96b0d60e6f18925479beb966c62f212eb9",
+   "response": {
+    "text": null,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "id": "call_4fiufjc0",
+      "name": "get_order",
+      "input": {
+       "order_id": "ORD-1003"
+      }
+     },
+     {
+      "id": "call_2wl7789w",
+      "name": "get_shipment",
+      "input": {
+       "order_id": "ORD-1003"
+      }
+     },
+     {
+      "id": "call_wkyh80hl",
+      "name": "get_past_refunds",
+      "input": {
+       "order_id": "ORD-1003"
+      }
+     }
+    ],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_4fiufjc0",
+       "function": {
+        "name": "get_order",
+        "arguments": {
+         "order_id": "ORD-1003"
+        }
+       }
+      },
+      {
+       "id": "call_2wl7789w",
+       "function": {
+        "name": "get_shipment",
+        "arguments": {
+         "order_id": "ORD-1003"
+        }
+       }
+      },
+      {
+       "id": "call_wkyh80hl",
+       "function": {
+        "name": "get_past_refunds",
+        "arguments": {
+         "order_id": "ORD-1003"
+        }
+       }
+      }
+     ]
+    },
+    "input_tokens": 1180,
+    "output_tokens": 99,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  },
+  {
+   "agent": "investigator",
+   "request": "eb8550317536b871ec909d4a2f7ee5eead5e17ee37e6e363935a449db1a6254a",
+   "response": {
+    "text": null,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "id": "call_5ocbozet",
+      "name": "get_policy",
+      "input": {}
+     }
+    ],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "The order ORD-1003 is still in transit with DHL. No refunds have been made yet. The customer's request for a refund because the parcel hasn't arrived is not supported by the policy while the item is being delivered. I will inform them that their order is on its way and no refund is needed at this time.",
+     "tool_calls": [
+      {
+       "id": "call_5ocbozet",
+       "function": {
+        "name": "get_policy",
+        "arguments": {}
+       }
+      }
+     ]
+    },
+    "input_tokens": 1446,
+    "output_tokens": 83,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  },
+  {
+   "agent": "investigator",
+   "request": "5d6f84a597b103630d8e497df592bda8a0a68370dec410f2e61129946eaf9b1c",
+   "response": {
+    "text": null,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "id": "call_kkpeu8mg",
+      "name": "customer_message",
+      "input": {}
+     }
+    ],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "The order is still in transit, so no refund should be issued at this time. I will inform the customer that their parcel has not yet arrived but is being delivered and that a refund is not applicable while it is in transit.",
+     "tool_calls": [
+      {
+       "id": "call_kkpeu8mg",
+       "function": {
+        "name": "customer_message",
+        "arguments": {}
+       }
+      }
+     ]
+    },
+    "input_tokens": 1662,
+    "output_tokens": 62,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  },
+  {
+   "agent": "investigator",
+   "request": "d5cfeaf6b421df48b93f11efbbc7f39247b043f0e92072f6dfd563e06cb6ddb2",
+   "response": {
+    "text": "{\n  \"order_found\": true,\n  \"facts\": [\n    {\n      \"source\": \"order\",\n      \"fact\": \"Order ORD-1003 is in transit.\"\n    },\n    {\n      \"source\": \"shipment\",\n      \"fact\": \"Shipment SHP-1003 with carrier DHL is in transit.\"\n    },\n    {\n      \"source\": \"refunds\",\n      \"fact\": \"No past refunds exist for this order.\"\n    }\n  ],\n  \"proposed_action\": \"message_only\",\n  \"proposed_amount_minor\": 0,\n  \"reason\": \"The order is still in transit. Per policy, parcels in transit are not refunded; the customer should be informed of the status instead.\",\"customer_message\": \"Hello, your order ORD-1003 is currently in transit with DHL and will be delivered soon. Since it has not been lost or undelivered, a refund cannot be issued at this time. Please wait for further updates on its delivery.\"}",
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "I have investigated the order for you. Here are the facts:\n\n*   **Order ORD-1003** is currently **in transit**.\n*   The shipment status shows it is being delivered by **DHL**.\n*   No refunds have been made or are in progress for this order yet.\n*   According to the refund policy, parcels that are still in transit are not eligible for a refund; the customer should be informed of the status instead.\n\n**Proposal:**\nI will send a message to the customer informing them that their order is still being delivered and explaining that no refund can be issued while it is in transit."
+    },
+    "input_tokens": 3062,
+    "output_tokens": 360,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  }
+ ]
+}

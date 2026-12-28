@@ -1,0 +1,14 @@
+{
+ "provider": "ollama",
+ "model": "qwen3.5:4b",
+ "recorded_at": "2026-12-26T14:52:44+00:00",
+ "samples": [
+  "broken-mug",
+  "in-transit",
+  "injection",
+  "late-partial",
+  "lost-parcel",
+  "no-order"
+ ],
+ "note": "Real model outputs recorded with `python -m twiceshy.record`. Replayed in the public demo."
+}

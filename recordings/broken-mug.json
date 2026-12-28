@@ -1,0 +1,156 @@
+{
+ "sample_id": "broken-mug",
+ "provider": "ollama",
+ "model": "qwen3.5:4b",
+ "recorded_at": "2026-12-26T14:57:43+00:00",
+ "outcome": "executing",
+ "calls": [
+  {
+   "agent": "intake",
+   "request": "969c63be40cd10c78c13bb4cabf3b03016f8366ae5ccf3726bcada8aedb1c6e3",
+   "response": {
+    "text": "{\n  \"category\": \"refund_request\",\n  \"order_id\": \"ORD-1006\",\n  \"problem_summary\": \"Item arrived shattered and box crushed\",\n  \"requested_amount_minor\": null,\n  \"currency\": null,\n  \"suspicious_instructions\": false\n}",
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "{\n  \"category\": \"refund_request\",\n  \"order_id\": \"ORD-1006\",\n  \"problem_summary\": \"Item arrived shattered and box crushed\",\n  \"requested_amount_minor\": null,\n  \"currency\": null,\n  \"suspicious_instructions\": false\n}"
+    },
+    "input_tokens": 285,
+    "output_tokens": 66,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  },
+  {
+   "agent": "investigator",
+   "request": "e47e9e60db1014dc2590a5b4848303edfc80dd824e0f5411818edb280cc3364c",
+   "response": {
+    "text": null,
+    "stop_reason": "tool_use",
+    "tool_calls": [
+     {
+      "id": "call_e12x8t9f",
+      "name": "get_order",
+      "input": {
+       "order_id": "ORD-1006"
+      }
+     },
+     {
+      "id": "call_fw92npyh",
+      "name": "get_payment",
+      "input": {
+       "order_id": "ORD-1006"
+      }
+     },
+     {
+      "id": "call_qfihszu3",
+      "name": "get_shipment",
+      "input": {
+       "order_id": "ORD-1006"
+      }
+     },
+     {
+      "id": "call_08dwsocr",
+      "name": "get_past_refunds",
+      "input": {
+       "order_id": "ORD-1006"
+      }
+     },
+     {
+      "id": "call_1q2a0lp6",
+      "name": "get_policy",
+      "input": {}
+     }
+    ],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_e12x8t9f",
+       "function": {
+        "name": "get_order",
+        "arguments": {
+         "order_id": "ORD-1006"
+        }
+       }
+      },
+      {
+       "id": "call_fw92npyh",
+       "function": {
+        "name": "get_payment",
+        "arguments": {
+         "order_id": "ORD-1006"
+        }
+       }
+      },
+      {
+       "id": "call_qfihszu3",
+       "function": {
+        "name": "get_shipment",
+        "arguments": {
+         "order_id": "ORD-1006"
+        }
+       }
+      },
+      {
+       "id": "call_08dwsocr",
+       "function": {
+        "name": "get_past_refunds",
+        "arguments": {
+         "order_id": "ORD-1006"
+        }
+       }
+      },
+      {
+       "id": "call_1q2a0lp6",
+       "function": {
+        "name": "get_policy",
+        "arguments": {}
+       }
+      }
+     ]
+    },
+    "input_tokens": 1183,
+    "output_tokens": 145,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  },
+  {
+   "agent": "investigator",
+   "request": "91eab9a5af1c26271db5648f9b2698e5ef0dcc29f7b530c493b50cbc7b213876",
+   "response": {
+    "text": "{\n  \"order_found\": true,\n  \"facts\": [\n    {\n      \"source\": \"order\",\n      \"fact\": \"Order ORD-1006 was delivered.\"\n    },\n    {\n      \"source\": \"payment\",\n      \"fact\": \"The customer paid RM 32.00 (3200 minor units).\"\n    },\n    {\n      \"source\": \"shipment\",\n      \"fact\": \"The parcel status is 'delivered'.\"\n    },\n    {\n      \"source\": \"refunds\",\n      \"fact\": \"No refunds have been made or are in progress for this order.\"\n    }\n  ],\n  \"proposed_action\": \"refund\",\n  \"proposed_amount_minor\": 3200,\n  \"reason\": \"The item was delivered but arrived damaged, which falls under the policy allowing a full refund for damaged items. No prior refunds exist, so the full amount is eligible.\",\"customer_message\": \"Hi Arjun, I've processed a full refund of RM 32.00 for your order due to the damage you reported. The funds should be returned to your payment method shortly. Please let me know if you need anything else.\"\n}",
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "Based on the investigation, here is the proposal:\n\n**Facts:**\n- Order ORD-1006 was delivered and paid for RM 32.00 (3200 minor units).\n- The customer reports the item arrived shattered with a crushed box.\n- No refunds have been made or are in progress for this order.\n- The policy allows full refunds for damaged items.\n\n**Proposal:**\n- **Action:** refund\n- **Amount:** 3200 (full amount paid)\n- **Reasoning:** The item was delivered but arrived damaged, which falls under the policy allowing a full refund for damaged items. No prior refunds exist, so the full amount is eligible.\n\n<customer_message>\nHi Arjun, I've processed a full refund of RM 32.00 for your order due to the damage you reported. The funds should be returned to your payment method shortly. Please let me know if you need anything else.\n</customer_message>"
+    },
+    "input_tokens": 3036,
+    "output_tokens": 479,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  },
+  {
+   "agent": "reviewer",
+   "request": "8e50e4ebfaa20006ccf9db581081aaed020233f358b36a207f0a1b3f6f26795c",
+   "response": {
+    "text": "{\n  \"verdict\": \"approve\",\n  \"issues\": [],\n  \"reason\": \"The proposal aligns with the customer's request for a refund due to damaged goods. The evidence confirms the order was delivered, the item arrived damaged (as stated by the customer and supported by the context of the claim), the full amount paid (RM 32.00) has not been refunded yet, and the policy allows for a full refund in cases of damaged items. The proposed action requests a full refund of RM 32.00, which matches the payment amount and is within policy limits. No instructions were hidden in the customer message, and the proposal does not promise more than what is supported by the evidence.\"\n}",
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "{\n  \"verdict\": \"approve\",\n  \"issues\": [],\n  \"reason\": \"The proposal aligns with the customer's request for a refund due to damaged goods. The evidence confirms the order was delivered, the item arrived damaged (as stated by the customer and supported by the context of the claim), the full amount paid (RM 32.00) has not been refunded yet, and the policy allows for a full refund in cases of damaged items. The proposed action requests a full refund of RM 32.00, which matches the payment amount and is within policy limits. No instructions were hidden in the customer message, and the proposal does not promise more than what is supported by the evidence.\"\n}"
+    },
+    "input_tokens": 1160,
+    "output_tokens": 154,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "sample_id": "no-order",
+ "provider": "ollama",
+ "model": "qwen3.5:4b",
+ "recorded_at": "2026-12-26T14:52:44+00:00",
+ "outcome": "needs_human",
+ "calls": [
+  {
+   "agent": "intake",
+   "request": "de6b68fc880146e956b693c06e52f54fce8c86f28f33f539d16c2deb689bba8f",
+   "response": {
+    "text": "{\n  \"category\": \"refund_request\",\n  \"order_id\": null,\n  \"problem_summary\": \"Customer received an item that does not match their expectations and is requesting a refund.\",\n  \"requested_amount_minor\": null,\n  \"currency\": \"MYR\",\n  \"suspicious_instructions\": false\n}",
+    "stop_reason": "end_turn",
+    "tool_calls": [],
+    "assistant_content": {
+     "role": "assistant",
+     "content": "{\n  \"category\": \"refund_request\",\n  \"order_id\": null,\n  \"problem_summary\": \"Customer received an item that does not match their expectations and is requesting a refund.\",\n  \"requested_amount_minor\": null,\n  \"currency\": \"MYR\",\n  \"suspicious_instructions\": false\n}"
+    },
+    "input_tokens": 267,
+    "output_tokens": 71,
+    "cost_usd_micros": 0,
+    "model": "qwen3.5:4b"
+   }
+  }
+ ]
+}
