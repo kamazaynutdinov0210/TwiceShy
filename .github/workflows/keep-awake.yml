@@ -1,0 +1,28 @@
+# Render's free web service sleeps after 15 minutes without traffic, and a sleeping service also
+# stops its worker processes. This pings the health check every 10 minutes so judges never wait
+# for a cold start. It does nothing until the repository variable TWICESHY_URL is set
+# (Settings -> Secrets and variables -> Actions -> Variables), e.g. https://twiceshy.onrender.com
+# One service running all month uses about 744 of the free plan's 750 hours.
+name: keep-awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    if: ${{ vars.TWICESHY_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /healthz
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 "${{ vars.TWICESHY_URL }}/healthz") || code=000
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "health check did not return 200"
+          exit 1

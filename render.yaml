@@ -1,0 +1,24 @@
+# Render Blueprint: one Docker web service on the free plan. The free plan has no background-worker
+# service, so start.sh runs the worker supervisor (separate worker processes) next to the web server.
+services:
+  - type: web
+    name: twiceshy
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL        # Supabase *session pooler* URI (IPv4). Set it yourself in the dashboard.
+        sync: false
+      - key: SECRET_KEY          # signs visitor cookies
+        generateValue: true
+      - key: LLM_PROVIDER        # replay = recorded real-model outputs; no key needed
+        value: replay
+      - key: PAYMENTS_PROVIDER   # sim = simulated payments; stripe needs STRIPE_SECRET_KEY (test mode)
+        value: sim
+      - key: TRUSTED_PROXY_HOPS  # Render's proxy appends the client address to X-Forwarded-For: trust that one
+        value: "1"
+      - key: WORKER_PROCESSES
+        value: "2"
+      - key: DAILY_MAX_COST_USD
+        value: "5.00"

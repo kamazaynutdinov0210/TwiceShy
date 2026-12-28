@@ -1,0 +1,10 @@
+# Local Postgres for development and tests only. Production uses Supabase.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: twiceshy
+      POSTGRES_PASSWORD: twiceshy
+      POSTGRES_DB: twiceshy
+    ports:
+      - "127.0.0.1:55432:5432"

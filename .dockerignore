@@ -1,0 +1,14 @@
+.venv
+.git
+.env
+.env.*
+__pycache__
+.pytest_cache
+.verify-app.log
+.verify-requirements.txt
+tests
+docs
+*.md
+!README.md
+build
+dist
