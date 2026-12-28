@@ -1,0 +1,28 @@
+[project]
+name = "twiceshy"
+version = "0.1.0"
+description = "Refund agent that never pays or messages a customer twice."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "jinja2",
+    "psycopg[binary,pool]",
+    "anthropic>=2.24.0",
+    "httpx>=0.29.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+    "pip-audit>=2.10.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore:You should not use the .timeout. argument with the TestClient"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
