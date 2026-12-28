@@ -1,0 +1,147 @@
+{% extends "base.html" %}{% set active = 'dashboard' %}{% block title %}Overview{% endblock %}
+{% macro summary(e) -%}
+{%- set d = e.detail -%}
+{%- if e.kind == 'case' -%}<strong>Case</strong> {% if e.from_state %}{{ e.from_state.replace('_', ' ') }} → {% endif %}{{ (e.to_state or '').replace('_', ' ') }}
+{%- elif e.kind == 'state' -%}<strong>{{ (e.action_type or 'action')|capitalize }}</strong> {% if e.from_state %}{{ e.from_state.replace('_', ' ') }} → {% endif %}{{ (e.to_state or '').replace('_', ' ') }}{% if d.reconciled %} · reconciled: {{ d.reconciled.replace('_', ' ') }}{% endif %}
+{%- elif e.kind == 'agent' -%}<strong>{{ e.actor.split(':')[-1]|capitalize }} agent</strong> attempt {{ d.attempt }}{% if d.error %} · <span class="armed">rejected output</span>{% endif %}
+{%- elif e.kind == 'tool' -%}<strong>Investigator</strong> read <code>{{ d.tool }}</code>{% if d.error %} · <span class="armed">refused</span>{% endif %}
+{%- elif e.kind == 'policy' -%}<strong>Policy (code)</strong>: {{ (d.decision or '').replace('_', ' ') }}
+{%- elif e.kind == 'check' -%}<strong>Code check</strong> proposal vs evidence: {% if d.problems %}<span class="armed">problems found</span>{% else %}<span class="good">passed</span>{% endif %}
+{%- elif e.kind == 'fault' -%}<strong>Break-it</strong> {{ (d.switch or '').replace('_', ' ') }}{% if d.effect %}: {{ d.effect }}{% endif %}
+{%- elif e.kind == 'audit' -%}<strong>Audit</strong> the provider holds {{ '?' if d.provider_records is none else d.provider_records }} record{{ '' if d.provider_records == 1 else 's' }} for the intent key
+{%- elif e.kind == 'resolve' -%}<strong>Person</strong> asked the provider again: {{ (d.result or '').replace('_', ' ') }}
+{%- elif e.kind == 'stale' -%}<strong>Late result discarded</strong>
+{%- elif e.kind == 'job' -%}<strong>Job failed</strong>{% if d.reason %} · {{ d.reason }}{% endif %}
+{%- else -%}<strong>{{ e.kind }}</strong>{%- endif -%}
+{%- endmacro %}
+{% block body %}
+{%- set n_resolved = statuses|selectattr('status', 'equalto', 'resolved')|map(attribute='n')|sum -%}
+{%- set n_running = statuses|selectattr('status', 'in', ('new', 'investigating', 'reviewing', 'executing'))|map(attribute='n')|sum -%}
+{%- set n_person = statuses|selectattr('status', 'in', ('awaiting_approval', 'needs_human'))|map(attribute='n')|sum -%}
+{%- set n_failed = actions|selectattr('state', 'equalto', 'failed')|map(attribute='n')|sum -%}
+<header class="page-head">
+  <p class="eyebrow">Your sandbox · Overview</p>
+  <h1>Overview</h1>
+  <p class="lede">Everything in your own sandbox: your cases, the actions TwiceShy took for them, the Break-it faults that
+  fired, and every model call. Only your sandbox is counted; other visitors' cases are never shown or added in.</p>
+</header>
+
+<section aria-label="Key figures" class="kpis">
+  <div class="kpi"><p class="kpi-label">Cases</p><p class="kpi-value">{{ cases_total|num }}</p><p class="kpi-note">in your sandbox</p></div>
+  <div class="kpi k-success"><p class="kpi-label">Resolved</p><p class="kpi-value">{{ n_resolved|num }}</p><p class="kpi-note">finished on their own or after you</p></div>
+  <div class="kpi k-lavender"><p class="kpi-label">In progress</p><p class="kpi-value">{{ n_running|num }}</p><p class="kpi-note">agents or executor at work</p></div>
+  <div class="kpi k-warning"><p class="kpi-label">With a person</p><p class="kpi-value">{{ n_person|num }}</p><p class="kpi-note">waiting for approval or a decision</p></div>
+  <div class="kpi k-violet"><p class="kpi-label">Refunds at the provider</p><p class="kpi-value">{{ provider.refunds|num }}</p><p class="kpi-note">{{ provider.refunded|money }} in all</p></div>
+  <div class="kpi k-danger"><p class="kpi-label">Failed actions</p><p class="kpi-value">{{ n_failed|num }}</p><p class="kpi-note">closed without succeeding</p></div>
+</section>
+
+<div class="grid-2 section">
+  <section class="card" aria-labelledby="outcomes-h">
+    <div class="card-title"><h2 id="outcomes-h">Case outcomes</h2><span class="hint">share of your cases</span></div>
+    {% if cases_total %}
+    <ul class="bars">
+    {% for s in statuses %}
+      <li class="bar c-{{ s.status }}"><span class="bar-label">{{ s.status.replace('_', ' ') }}</span><span class="bar-track"><span class="bar-fill" style="width: {{ (100 * s.n / cases_total)|round(1) }}%"></span></span><span class="bar-n" data-k="cases-{{ s.status }}">{{ s.n|num }}</span></li>
+    {% endfor %}
+    </ul>
+    <p class="bars-total"><span>Total</span><span data-k="cases-total">{{ cases_total|num }}</span></p>
+    {% else %}<p class="empty">No cases yet (<span data-k="cases-total">0</span>). Send one from <a href="/">Cases</a>.</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="system-h">
+    <div class="card-title"><h2 id="system-h">System</h2><span class="hint">shared by every visitor</span></div>
+    <dl class="facts">
+      <div><dt>Database</dt><dd><span class="ok-dot" data-k="system-db">{{ system.db }}</span></dd></div>
+      <div><dt>Worker processes alive</dt><dd><span class="{{ 'ok-dot' if system.worker_alive else 'bad-dot' }}" data-k="system-workers">{{ system.workers_alive }}</span></dd></div>
+      <div><dt>Latest worker heartbeat</dt><dd>{{ (system.worker_last_beat_s ~ ' s ago') if system.worker_last_beat_s is not none else 'none in the last 30 s' }}</dd></div>
+      <div><dt>Database migrations applied</dt><dd data-k="system-migrations">{{ system.migrations|length }}</dd></div>
+      <div><dt>Model provider</dt><dd><span class="mono">{{ model.provider }}</span> · {{ {'recorded': 'recorded run, no model called', 'scripted': 'scripted, not AI', 'live': 'live'}.get(model.kind, model.kind) }}</dd></div>
+      {% if model.kind != 'scripted' %}<div><dt>Model</dt><dd class="mono">{{ model.model }}</dd></div>{% endif %}
+      <div><dt>Payments</dt><dd>{{ 'Simulated provider' if payments == 'sim' else 'Stripe test mode' }}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<div class="grid-3 section">
+  <section class="card" aria-labelledby="recon-h">
+    <div class="card-title"><h2 id="recon-h">Reconciliation</h2><a class="small" href="/events">Event log</a></div>
+    <dl class="facts">
+      <div><dt>Found at the provider</dt><dd><span class="ok-dot" data-k="recon-found">{{ (recon.found.n if recon.found else 0)|num }}</span></dd></div>
+      <div><dt>Confirmed absent, sent again</dt><dd data-k="recon-confirmed_absent">{{ (recon.confirmed_absent.n if recon.confirmed_absent else 0)|num }}</dd></div>
+      <div><dt>Could not tell, sent to a person</dt><dd><span class="warn-dot" data-k="recon-cannot_tell">{{ (recon.cannot_tell.n if recon.cannot_tell else 0)|num }}</span></dd></div>
+    </dl>
+    <p class="note">{% if recon %}Latest: {{ (recon.values()|map(attribute='last_at')|max).strftime('%H:%M:%S') }} UTC.{% else %}No action of yours has needed it yet.{% endif %}
+    It runs only when an outcome is unknown.</p>
+  </section>
+  <section class="card" aria-labelledby="queue-h">
+    <div class="card-title"><h2 id="queue-h">Job queue</h2><span class="hint">your sandbox</span></div>
+    {% if queue %}
+    <dl class="facts">{% for q in queue %}<div><dt>{{ {'queued': 'Queued', 'running': 'Running', 'done': 'Done', 'dead': 'Dead (given up)'}.get(q.status, q.status) }}</dt><dd data-k="queue-{{ q.status }}">{{ q.n|num }}</dd></div>{% endfor %}</dl>
+    {% else %}<p class="note">No jobs yet. Each request and each action is a job in a Postgres queue.</p>{% endif %}
+  </section>
+  <section class="card lit shortcut" aria-labelledby="break-h">
+    <div class="card-title"><h2 id="break-h">Break-it sandbox</h2></div>
+    <p class="small muted">Arm a fault for your own cases, send a request, and watch TwiceShy recover on the case page.</p>
+    {% if armed %}<p class="small">Armed now:</p><p class="armed-list">{% for k, n in armed.items() %}<span class="armed">{{ titles.get(k, k) }} ×{{ n }}</span>{% endfor %}</p>
+    {% else %}<p class="small muted">Nothing armed right now.</p>{% endif %}
+    <a class="btn-link" href="/break">Open Break it</a>
+  </section>
+</div>
+
+<div class="grid-2 section">
+  <section class="card" aria-labelledby="actions-h">
+    <div class="card-title"><h2 id="actions-h">Actions</h2><span class="hint">refunds and messages, by state</span></div>
+    {% if actions %}
+    <div class="scroll-x"><table>
+      <thead><tr><th scope="col">Action</th><th scope="col">State</th><th scope="col" class="num">Count</th><th scope="col" class="num">Amount</th></tr></thead>
+      <tbody>{% for a in actions %}<tr><td>{{ a.type }}</td><td><span class="state a-{{ a.state }}">{{ a.state.replace('_', ' ') }}</span></td>
+      <td class="num" data-k="actions-{{ a.type }}-{{ a.state }}">{{ a.n|num }}</td><td class="num">{{ (a.amount|money) if a.type == 'refund' else '' }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="note">No actions yet.</p>{% endif %}
+    <p class="note">At the providers, for your sandbox: the payment provider holds <strong data-k="provider-refunds">{{ provider.refunds|num }}</strong>
+    refund{{ '' if provider.refunds == 1 else 's' }}, <strong data-k="provider-refunded">{{ provider.refunded|money }}</strong> in all;
+    the outbox holds <strong data-k="provider-messages">{{ provider.messages|num }}</strong> message{{ '' if provider.messages == 1 else 's' }}.
+    Compare them with the succeeded actions above: each succeeded action should have one record at its provider.</p>
+  </section>
+  <section class="card" aria-labelledby="faults-h">
+    <div class="card-title"><h2 id="faults-h">Faults fired</h2><a class="small" href="/break">Break it</a></div>
+    {% if fired %}
+    <div class="scroll-x"><table>
+      <thead><tr><th scope="col">Break-it switch</th><th scope="col" class="num">Times fired</th></tr></thead>
+      <tbody>{% for f in fired %}<tr><td>{{ titles.get(f.switch, f.switch) }} <span class="small muted">{{ f.switch }}</span></td>
+      <td class="num" data-k="fired-{{ f.switch }}">{{ f.n|num }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <ul class="timeline" style="margin-top:14px">{% for f in recent %}<li class="k-fault"><span class="t">{{ f.created_at.strftime('%H:%M:%S') }}</span>
+    {{ f.detail.switch.replace('_', ' ') }}: {{ f.detail.effect }}{% if f.case_id %} · <a href="/cases/{{ f.case_id }}">case</a>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="note">No fault has fired in your sandbox. Arm one on <a href="/break">Break it</a>.</p>{% endif %}
+  </section>
+</div>
+
+<section class="section" aria-labelledby="calls-h">
+  <div class="section-head"><h2 id="calls-h">Model calls</h2><p class="hint">your sandbox, by agent</p></div>
+  {% set t = call_totals %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Agent</th><th scope="col" class="num">Calls</th><th scope="col" class="num">Input tokens</th><th scope="col" class="num">Output tokens</th><th scope="col" class="num">Cost</th><th scope="col" class="num">Failed</th></tr></thead>
+    <tbody>{% for c in calls %}<tr><td>{{ c.agent }}</td><td class="num">{{ c.n|num }}</td><td class="num">{{ c.input_tokens|num }}</td><td class="num">{{ c.output_tokens|num }}</td>
+    <td class="num">{{ c.cost_usd_micros|usd }}</td><td class="num">{{ c.failed or '' }}</td></tr>
+    {% endfor %}</tbody>
+    <tfoot><tr><th>Total</th><th class="num" data-k="model-calls">{{ t.n|num }}</th><th class="num" data-k="model-input-tokens">{{ t.input_tokens|num }}</th>
+    <th class="num" data-k="model-output-tokens">{{ t.output_tokens|num }}</th><th class="num" data-k="model-cost">{{ t.cost_usd_micros|usd }}</th>
+    <th class="num" data-k="model-failed">{{ t.failed or 0 }}</th></tr></tfoot>
+  </table>
+  </div>
+  <p class="note">{% if model.kind == 'recorded' %}Recorded model run: the token counts are the recorded model's. Replay calls no
+  model, so the cost is $0.{% elif model.kind == 'scripted' %}Scripted test model: these numbers are placeholders, not a real model's.
+  {%- else %}Cost is what the provider reports, or tokens times the price list in twiceshy/llm.py; a local Ollama model costs $0.{% endif %}
+  Each case page lists its own calls one by one.</p>
+</section>
+
+<section class="section" aria-labelledby="recent-h">
+  <div class="section-head"><h2 id="recent-h">Recent activity</h2><a class="small" href="/events">Open the event log</a></div>
+  {% if latest %}
+  <div class="card"><ul class="timeline">{% for e in latest %}<li class="k-{{ e.kind }}{% if e.to_state %} to-{{ e.to_state }}{% endif %}"><span class="t">{{ e.created_at.strftime('%H:%M:%S') }}</span>{{ summary(e) }}
+    <span class="muted small">by {{ e.actor.split(':')[0] }}</span>{% if e.case_id %} · <a href="/cases/{{ e.case_id }}">case</a>{% endif %}</li>{% endfor %}</ul></div>
+  {% else %}<p class="empty">Nothing has happened in your sandbox yet. Send a request from <a href="/">Cases</a>.</p>{% endif %}
+</section>
+{% endblock %}

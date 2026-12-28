@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% set active = 'cases' %}{% block title %}Cases{% endblock %}
+{% block body %}
+<header class="page-head">
+  <p class="eyebrow">Your sandbox · Cases</p>
+  <h1>Refund requests</h1>
+  <p class="lede">TwiceShy handles refund and order problems for a small (fictional) online shop. Three AI agents
+  gather evidence and propose a fix; code checks the shop's policy, a human approves anything risky, and
+  code executes it without ever refunding twice, even when things crash or retry. Pick a request to watch it happen.</p>
+</header>
+
+<section class="section" aria-labelledby="new-h">
+  <div class="section-head"><h2 id="new-h">New request</h2><p class="hint">Each one starts a case in your sandbox.</p></div>
+  <div class="samples">
+  {% for s in samples %}
+    <form method="post" action="/cases"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="sample_id" value="{{ s.id }}">
+      <button type="submit" class="sample"><strong>{{ s.title }}</strong><small>{{ s.message[:110] }}{% if s.message|length > 110 %}…{% endif %}</small><span class="go">Send this request</span></button>
+    </form>
+  {% endfor %}
+  </div>
+  <details class="card compose">
+    <summary>Write your own request</summary>
+    {% if model.samples_only %}<p class="small muted">This demo plays back recorded answers from a real model, which exist only
+    for the sample requests above. A free-text request is accepted, but it goes straight to a human, and the case says why.</p>{% endif %}
+    <form method="post" action="/cases"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <textarea name="message" rows="3" maxlength="2000" aria-label="Your request" placeholder="e.g. My order ORD-1005 arrived late…"></textarea>
+      <p class="compose-row"><button type="submit" class="primary">Send request</button> <span class="small muted">Orders ORD-1001 to ORD-1008 exist. Max 2000 characters.</span></p>
+    </form>
+  </details>
+</section>
+
+<section class="section" aria-labelledby="cases-h">
+  <div class="section-head"><h2 id="cases-h">Your cases</h2>{% if cases %}<p class="hint">Newest first · times in UTC</p>{% endif %}</div>
+  {% if cases %}
+  <div class="table-wrap">
+  <table class="cases-table">
+    <thead><tr><th scope="col">When</th><th scope="col">Request</th><th scope="col">Order</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {% for c in cases %}
+    <tr><td class="t when">{{ c.created_at.strftime('%H:%M:%S') }}</td>
+      <td class="req"><a href="/cases/{{ c.id }}">{{ c.preview }}{% if c.preview|length >= 90 %}…{% endif %}</a><span class="id">case {{ c.id|string|truncate(8, True, '') }}</span></td>
+      <td class="ord mono">{{ c.order_id or '—' }}</td>
+      <td class="st"><span class="status s-{{ c.status }}">{{ c.status.replace('_', ' ') }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="empty">No cases yet. Pick a request above.</p>{% endif %}
+</section>
+
+<form method="post" action="/reset" class="reset"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit" class="danger">Reset my sandbox</button>
+  <span class="small muted">Deletes your cases and switches and gives you a fresh copy of the shop data.</span>
+</form>
+{% endblock %}

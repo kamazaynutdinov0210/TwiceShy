@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><meta name="theme-color" content="#08070A">
+  <title>{% block title %}TwiceShy{% endblock %} · TwiceShy</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
+</head>
+{%- set where = {'dashboard': ('Your sandbox', 'Overview'), 'cases': ('Your sandbox', 'Cases'),
+                 'break': ('Your sandbox', 'Break-it sandbox'), 'events': ('Your sandbox', 'Event log'),
+                 'scoreboard': ('Benchmark', 'Scoreboard'), 'connections': ('This computer', 'Connections')} %}
+{%- set here = where[active] if active is defined and active in where else none %}
+<body class="page-{{ active if active is defined else 'other' }}">
+<a class="skip" href="#main">Skip to content</a>
+<div class="velvet" aria-hidden="true">
+  <i class="v-cloud v-a"></i><i class="v-cloud v-b"></i><i class="v-cloud v-c"></i><i class="v-shift"></i>
+  <i class="v-trail v-t1"></i><i class="v-trail v-t2"></i><i class="v-grain"></i>
+</div>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/">
+      <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+        <defs><linearGradient id="mark-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FF4FC8"/><stop offset="1" stop-color="#A65BDF"/></linearGradient></defs>
+        <circle cx="13" cy="17" r="9" fill="none" stroke="url(#mark-g)" stroke-width="2.6"/>
+        <circle cx="21.5" cy="17" r="9" fill="none" stroke="#C69AFF" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="2.4 3.1"/>
+      </svg>
+      <span><span class="brand-name">TwiceShy</span><span class="brand-tag">AI agents retry. Money should not.</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <p class="nav-group">Your sandbox</p>
+      <a href="/dashboard" class="nav-link{{ ' on' if active == 'dashboard' }}"{% if active == 'dashboard' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+        <span>Overview</span></a>
+      <a href="/" class="nav-link{{ ' on' if active == 'cases' }}"{% if active == 'cases' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"/><path d="M5.6 5.5h12.8l2.1 8v5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-5z"/></svg>
+        <span>Cases</span></a>
+      {% block subnav %}{% endblock %}
+      <a href="/break" class="nav-link{{ ' on' if active == 'break' }}"{% if active == 'break' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>
+        <span>Break-it sandbox</span></a>
+      <a href="/events" class="nav-link{{ ' on' if active == 'events' }}"{% if active == 'events' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg>
+        <span>Event log</span></a>
+      <p class="nav-group">Benchmark</p>
+      <a href="/scoreboard" class="nav-link{{ ' on' if active == 'scoreboard' }}"{% if active == 'scoreboard' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg>
+        <span>Scoreboard</span></a>
+      {% if desktop is defined and desktop %}
+      <p class="nav-group">This computer</p>
+      <a href="/connections" class="nav-link{{ ' on' if active == 'connections' }}"{% if active == 'connections' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V3.5M15 7V3.5"/><path d="M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16v4.5"/></svg>
+        <span>Connections</span></a>
+      {% endif %}
+    </nav>
+    <p class="side-foot"><span class="triad-ai">AI proposes</span><span class="triad-code">Code decides</span><span class="triad-exec">Executor acts</span></p>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <p class="crumb">{% if here %}{{ here[0] }}<i>/</i><b>{{ here[1] }}</b>{% else %}TwiceShy{% endif %}</p>
+      <ul class="env" aria-label="How this demo runs">
+        <li class="chip chip-model chip-{{ model.kind }}"><span class="dot"></span>{{ model.label }}</li>
+        {% if payments is defined %}<li class="chip">{{ 'Simulated payments' if payments == 'sim' else 'Stripe test mode' }}</li>{% endif %}
+        <li class="chip">Fictional shop data · test only</li>
+        <li class="chip">Your own sandbox · no login</li>
+      </ul>
+    </header>
+    <main id="main" class="content">
+{% block body %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="/static/velvet.js"></script>
+<script src="/static/live.js"></script>
+</body>
+</html>

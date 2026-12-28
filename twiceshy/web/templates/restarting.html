@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% set active = 'connections' %}{% block title %}{{ 'Closing' if quitting else 'Restarting' }}{% endblock %}
+{% block body %}
+<div class="card restart-card" id="restart" data-boot="{{ boot }}" data-quitting="{{ '1' if quitting else '0' }}">
+  <span class="restart-ring" aria-hidden="true"></span>
+  {% if quitting %}
+  <h1>TwiceShy is closing</h1>
+  <p class="muted">The app, its workers and its database are stopping. Your cases stay for next time.</p>
+  {% else %}
+  <h1>Restarting with your settings</h1>
+  <p class="muted" id="restart-status" role="status" aria-live="polite">The service stops and starts again with the
+  new settings. This page opens Connections when it is back.</p>
+  <p class="small muted"><a href="/connections">Open Connections</a> if nothing happens within a minute.</p>
+  {% endif %}
+</div>
+<script src="/static/restart.js"></script>
+{% endblock %}

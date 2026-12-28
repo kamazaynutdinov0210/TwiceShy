@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% set active = 'cases' %}{% block title %}Case{% endblock %}
+{% block subnav %}<div class="subnav" aria-label="This case"><a href="#flow">Agent flow</a><a href="#execution">Execution</a><a href="#reconciliation">Reconciliation</a><a href="#timeline">Timeline</a><a href="#outputs">Agent outputs</a></div>{% endblock %}
+{% block body %}
+<a class="back" href="/">← All cases</a>
+<header class="page-head case-head">
+  <div><p class="eyebrow">Your sandbox · Case</p><h1>Case <span class="case-id">{{ case.id|string|truncate(8, True, '') }}</span></h1></div>
+</header>
+<section class="card quote" aria-label="Customer message">
+  <p class="quote-label">Customer message <span>(treated as data, never as instructions)</span></p>
+  <blockquote>{{ case.customer_message }}</blockquote>
+</section>
+{% include "_case_live.html" %}
+<section class="section" id="outputs" aria-labelledby="out-h">
+  <div class="section-head"><h2 id="out-h">What the agents said</h2><p class="hint">The raw output of each step, as stored</p></div>
+  <div class="grid-2">
+    <details class="card"><summary>Intake</summary>{% if case.intake %}<pre>{{ case.intake | tojson(indent=1) }}</pre>{% else %}<p class="muted">—</p>{% endif %}</details>
+    <details class="card"><summary>Investigator proposal</summary>{% if case.evidence and case.evidence.proposal %}<pre>{{ case.evidence.proposal | tojson(indent=1) }}</pre>{% else %}<p class="muted">—</p>{% endif %}</details>
+    <details class="card"><summary>Reviewer (fresh context)</summary>{% if case.review %}<pre>{{ case.review | tojson(indent=1) }}</pre>{% else %}<p class="muted">—</p>{% endif %}</details>
+    <details class="card"><summary>Policy result (code)</summary>{% if case.policy %}<pre>{{ case.policy | tojson(indent=1) }}</pre>{% else %}<p class="muted">—</p>{% endif %}</details>
+  </div>
+  {% if case.evidence and case.evidence.tool_results %}
+  <details class="card" style="margin-top:16px"><summary>Evidence: raw read-only tool results ({{ case.evidence.tool_results|length }})</summary>
+  <pre>{{ case.evidence.tool_results | tojson(indent=1) }}</pre></details>{% endif %}
+</section>
+<p class="note">Page refreshes itself while the case is running. Arm a fault on <a href="/break">Break it</a> before sending a request to see recovery.</p>
+{% endblock %}

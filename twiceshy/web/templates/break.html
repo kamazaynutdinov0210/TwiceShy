@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% set active = 'break' %}{% block title %}Break it{% endblock %}
+{% macro switch_card(s) -%}
+{%- set n = faults.get(s.key, 0) -%}
+<article class="sw{% if n %} is-armed{% endif %}" aria-labelledby="sw-{{ s.key }}">
+  <div class="sw-head"><span class="lamp" aria-hidden="true"></span><h3 id="sw-{{ s.key }}">{{ s.title }}</h3>{% if n %}<span class="armed">armed ×{{ n }}</span>{% endif %}</div>
+  <p class="sw-explain">{{ s.explain }}</p>
+  <p class="sw-effect"><span>Expected</span>{{ s.effect }}</p>
+  <div class="sw-actions">
+    <form method="post" action="/break"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="switch" value="{{ s.key }}">
+      {% if s.key == 'model_rubbish' %}<select name="shots" aria-label="How many model calls it spoils"><option value="1">once</option><option value="2">twice</option></select>{% endif %}
+      <button class="primary" aria-describedby="sw-{{ s.key }}">Arm</button></form>
+    {% if n %}<form method="post" action="/break"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="switch" value="{{ s.key }}"><input type="hidden" name="off" value="1"><button aria-describedby="sw-{{ s.key }}">Off</button></form>{% endif %}
+  </div>
+</article>
+{%- endmacro %}
+{% block body %}
+{%- set groups = [('Provider and network', ['lose_reply', 'rate_limit', 'lookup_down', 'late_reply']),
+                  ('Worker and database', ['kill_worker', 'kill_before_call', 'slow_worker', 'db_blip']),
+                  ('Job queue', ['duplicate_job']),
+                  ('Models', ['model_rubbish', 'reviewer_objects'])] -%}
+{%- set grouped = groups|map(attribute=1)|sum(start=[]) -%}
+<header class="page-head">
+  <p class="eyebrow">Your sandbox · Fault switches</p>
+  <h1>Break it</h1>
+  <p class="lede">Arm a fault, then send a request from <a href="/">Cases</a> and watch the timeline. Switches belong to your
+  sandbox only: they fire on your cases, never on other visitors'. Each fires the number of times shown, then disarms itself.
+  The best requests for refund faults are <em>Broken mug</em> (refunded automatically) and <em>Late delivery</em>.</p>
+  <ol class="steps">
+    <li><span><strong>Arm a switch</strong> below. It waits for your next case.</span></li>
+    <li><span><strong>Send a request</strong> from <a href="/">Cases</a>: <em>Broken mug</em> or <em>Late delivery</em> for refund faults.</span></li>
+    <li><span><strong>Open the case</strong> and watch the timeline and the reconciliation panel.</span></li>
+  </ol>
+</header>
+
+{% for name, keys in groups %}
+<section class="sw-group" aria-label="{{ name }}">
+  <h2>{{ name }}</h2>
+  <div class="sw-grid">{% for s in switches if s.key in keys %}{{ switch_card(s) }}{% endfor %}</div>
+</section>
+{% endfor %}
+{% set others = switches|rejectattr('key', 'in', grouped)|list %}
+{% if others %}
+<section class="sw-group" aria-label="Other faults">
+  <h2>Other faults</h2>
+  <div class="sw-grid">{% for s in others %}{{ switch_card(s) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+<div class="grid-2 section">
+  <section class="card" aria-labelledby="workers-h">
+    <div class="card-title"><h2 id="workers-h">Worker processes</h2><span class="hint">shared by every visitor</span></div>
+    <p class="small muted">Workers run as separate operating-system processes inside the web service, started by a supervisor
+    that restarts any that die. Killing one is real: the process exits and a new one (new PID) takes over.</p>
+    <div class="table-wrap" style="margin-top:12px">
+    <table class="workers">
+      <thead><tr><th scope="col">PID</th><th scope="col">Started (UTC)</th><th scope="col">Last heartbeat</th><th scope="col">State</th></tr></thead>
+      <tbody>{% for w in workers %}<tr><td class="t">{{ w.pid or '?' }}</td><td class="t">{{ w.started_at.strftime('%H:%M:%S') }}</td>
+      <td>{{ w.age_s }}s ago</td><td>{% if w.exit_reason %}{{ w.exit_reason }}{% elif w.age_s < 30 %}<span class="ok-dot good">alive</span>{% else %}gone{% endif %}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">No worker has reported yet.</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+    <form class="kill" method="post" action="/break/kill-now"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="danger">Kill a worker process now</button>
+      <p>Not tied to your case: shows the supervisor restarting it. Other visitors' work is recovered by leases too.
+      TwiceShy never kills the last healthy worker, and the button is limited for all visitors together.</p></form>
+  </section>
+  <section class="card" aria-labelledby="fired-h">
+    <div class="card-title"><h2 id="fired-h">What fired in your sandbox</h2><a class="small" href="/events">Event log</a></div>
+    {% if fired %}<ul class="timeline">{% for f in fired %}<li class="k-fault"><span class="t">{{ f.created_at.strftime('%H:%M:%S') }}</span>
+    {{ f.detail.switch.replace('_',' ') }}: {{ f.detail.effect or ('armed ×' ~ f.detail.armed) }}
+    {% if f.case_id %} · <a href="/cases/{{ f.case_id }}">case</a>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="empty">Nothing yet. Arm a switch, then send a request.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

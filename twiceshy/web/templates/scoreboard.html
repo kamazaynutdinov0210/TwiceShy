@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% set active = 'scoreboard' %}{% block title %}Scoreboard{% endblock %}
+{% block body %}
+<header class="page-head">
+  <p class="eyebrow">Benchmark</p>
+  <h1>Scoreboard</h1>
+  <p style="margin-top:10px"><span class="bench">Stored benchmark runs · not your sandbox</span></p>
+  <p class="lede">The same scripted cases, with the same injected faults, run through an ordinary retry loop and through
+  TwiceShy. <strong>Agent decisions are scripted</strong> (identical for both, written by hand) so the comparison is about what
+  happens after the decision. <strong>Faults and execution run for real</strong>: real provider code, real database, real
+  crashes and real concurrent duplicate jobs. Waits (lease expiry after a crash or a stall, the delay before a failed job
+  is retried) are fast-forwarded. The ordinary loop was written for this comparison. Every number below is read from a
+  stored run; nothing is typed in. How cases are built and scored: <code>docs/SCOREBOARD_METHODOLOGY.md</code> in the
+  repository.</p>
+</header>
+{% if sb.running %}<p id="sb-running" class="card running">A run is in progress (started {{ sb.running.started_at.strftime('%H:%M:%S') }}). This page reloads.</p>{% endif %}
+{% if sb.run %}{% set s = sb.summary %}
+<section class="section" aria-labelledby="latest-h">
+  <div class="section-head"><h2 id="latest-h">Latest run</h2>
+  <p class="hint">Run {{ sb.run.id|string|truncate(8, True, '') }} · seed {{ sb.run.seed }} · {{ sb.run.case_count }} cases ·
+  finished {{ sb.run.finished_at.strftime('%Y-%m-%d %H:%M') }} UTC · agent outputs: {{ sb.run.agent_outputs }}</p></div>
+  <div class="table-wrap">
+  <table class="score">
+    <thead><tr><th scope="col"><span class="sr-only">Approach</span></th><th scope="col" class="num">Duplicate refunds</th><th scope="col" class="num">Duplicate messages</th>
+    <th scope="col" class="num">Lost cases</th><th scope="col" class="num">Sent to a human</th></tr></thead>
+    <tbody>
+    {% for agent, label in [('naive', 'Ordinary retry loop'), ('twiceshy', 'TwiceShy')] %}{% set r = s[agent] %}
+    <tr{% if agent == 'twiceshy' %} class="ours"{% endif %}><th scope="row">{{ label }}</th>
+      <td class="num big {{ 'badnum' if r.duplicate_refunds else 'good' }}">{{ r.duplicate_refunds }}</td>
+      <td class="num big {{ 'badnum' if r.duplicate_messages else 'good' }}">{{ r.duplicate_messages }}</td>
+      <td class="num big {{ 'badnum' if r.lost_cases else 'good' }}">{{ r.lost_cases }}</td>
+      <td class="num big">{{ r.sent_to_human }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">"Sent to a human" is TwiceShy's honest cost: when it cannot be sure (injected instructions, rubbish model
+  output twice, a provider that cannot be queried, a reviewer that objects) it stops and asks. The ordinary loop has no such route; when it gives up, the case is lost.</p>
+</section>
+<details class="card section"><summary>Every case ({{ sb.results|length // 2 }})</summary>
+<div class="table-wrap" style="margin-top:12px">
+<table>
+  <thead><tr><th scope="col">#</th><th scope="col">Fault</th><th scope="col">Decision</th><th scope="col">Agent</th><th scope="col">Refunds made / expected</th>
+  <th scope="col">Messages made / expected</th><th scope="col">Human</th><th scope="col">Lost</th></tr></thead>
+  <tbody>
+  {% for r in sb.results %}<tr><td class="t">{{ r.case_no }}</td><td class="small">{{ r.detail.fault }}</td>
+  <td class="small">{{ r.detail.order }} {{ (r.detail.amount|money) if r.detail.amount else 'message only' }}{{ ' (injection)' if r.detail.suspicious }}</td>
+  <td>{{ r.agent }}</td><td class="{{ 'badnum' if r.refunds_made > r.refunds_expected }}">{{ r.refunds_made }} / {{ r.refunds_expected }}</td>
+  <td class="{{ 'badnum' if r.messages_made > r.messages_expected }}">{{ r.messages_made }} / {{ r.messages_expected }}</td>
+  <td>{{ 'yes' if r.sent_to_human }}</td><td class="{{ 'badnum' if r.lost }}">{{ 'lost' if r.lost }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+</details>
+{% else %}<p class="empty">No completed run yet.</p>{% endif %}
+<form class="actions-row section" method="post" action="/scoreboard/run"><input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="primary">Run it again (new seed)</button> <span class="small muted">About 30 seconds. One run per 10 minutes for everyone.</span></form>
+<section class="section" aria-labelledby="faults-h">
+  <div class="section-head"><h2 id="faults-h">Faults used</h2></div>
+  <div class="card">
+    <ul class="fault-list">{% for f in faults %}<li>{{ f.title }}</li>{% endfor %}</ul>
+    <p class="note">The ordinary retry loop: ask the model (up to 3 tries on bad output), call the refund tool and retry up to 3
+    times on any error, then send the message the same way. Each retry is a new tool call with a new idempotency key, and a job
+    that dies is delivered again. See the README for the full description.</p>
+  </div>
+</section>
+{% endblock %}

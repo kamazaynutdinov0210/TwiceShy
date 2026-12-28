@@ -1,0 +1,279 @@
+{% macro line(e) -%}
+{%- set d = e.detail -%}
+{%- if e.kind == 'case' -%}
+  <strong>Case</strong> {{ (e.from_state or '') ~ (' → ' if e.from_state else '') }}{{ (e.to_state or '').replace('_',' ') }}
+  {%- if d.reason %} · {{ d.reason }}{% endif %}{% if d.reasons %} · {{ d.reasons | join('; ') }}{% endif %}{% if d.error %} · {{ d.error }}{% endif %}
+{%- elif e.kind == 'state' -%}
+  <strong>{{ atype.get(e.action_id|string, 'action')|capitalize }}</strong> {{ e.from_state or 'new' }} → {{ e.to_state }}
+  <span class="muted small">by {{ e.actor.split(':')[0] }}</span>
+  {%- if d.result %} · {{ d.result.replace('_',' ') }}{% endif %}{% if d.reconciled %} · reconciled: {{ d.reconciled.replace('_',' ') }}{% endif %}
+  {%- if d.reason %} · {{ d.reason }}{% endif %}{% if d.error %} · <span class="muted">{{ d.error }}</span>{% endif %}
+  {%- if d.provider_ref %} · ref <code>{{ d.provider_ref }}</code>{% endif %}{% if d.retry_in_s is defined %} · retry in {{ d.retry_in_s }}s{% endif %}
+{%- elif e.kind == 'agent' -%}
+  <strong>{{ e.actor.split(':')[1]|capitalize }} agent</strong> attempt {{ d.attempt }}:
+  {% if d.error %}<span class="armed">rejected output</span> · {{ d.error }}{% else %}valid JSON{% endif %}
+{%- elif e.kind == 'tool' -%}
+  <strong>Investigator</strong> read <code>{{ d.tool }}({{ d.input.order_id or '' }})</code>{% if d.error %} · <span class="armed">refused: {{ d.error }}</span>{% endif %}
+{%- elif e.kind == 'policy' -%}
+  <strong>Policy (code)</strong>: {{ (d.decision or '').replace('_',' ') }}{% if d.reasons %} · {{ d.reasons | join('; ') }}{% endif %}
+{%- elif e.kind == 'check' -%}
+  <strong>Code check</strong> proposal vs evidence:
+  {% if d.problems %}<span class="armed">{{ d.problems | join('; ') }}</span>{% else %}<span class="good">the investigator read every source the proposal relies on</span>{% endif %}
+{%- elif e.kind == 'fault' -%}
+  <strong>Break-it</strong> {{ d.switch.replace('_',' ') }}: {{ d.effect or ('armed ×' ~ d.armed) }}
+{%- elif e.kind == 'job' -%}
+  <strong>Job failed</strong> · <span class="muted">{{ d.error }}</span> · {{ d.reason }}{% if d.retry_in_s is not none %} (again in {{ d.retry_in_s }} s){% endif %}
+{%- elif e.kind == 'resolve' -%}
+  <strong>Person</strong> asked the provider again about the {{ atype.get(e.action_id|string, 'action') }}:
+  {% if d.result == 'absent' %}no record{% else %}<span class="armed">still cannot tell</span>{% endif %} · {{ d.reason }}
+  {%- if d.error %} · <span class="muted">{{ d.error }}</span>{% endif %}
+{%- elif e.kind == 'stale' -%}
+  <strong>Late result discarded</strong> · {{ d.reason }}
+{%- elif e.kind == 'audit' -%}
+  <strong>Audit</strong> {{ atype.get(e.action_id|string, 'action') }}: the provider holds
+  {{ '?' if d.provider_records is none else d.provider_records }} record{{ '' if d.provider_records == 1 else 's' }} for its intent key
+  {%- if d.duplicate %} · <span class="armed">duplicate: a person must check</span>
+  {%- elif d.provider_records == 0 %} · <span class="armed">missing: a person must check</span>
+  {%- elif d.provider_records == 1 %} · <span class="good">once</span>{% endif %}
+{%- else -%}
+  <strong>{{ e.kind }}</strong> {{ e.actor }}
+{%- endif -%}
+{%- endmacro %}
+{#- Everything below is drawn from this case's own rows: the case, its events and its actions. -#}
+{%- set st = case.status -%}
+{%- set intake = case.intake -%}
+{%- set proposal = case.evidence.proposal if case.evidence and case.evidence.proposal else none -%}
+{%- set review = case.review -%}
+{%- set pols = events|selectattr('kind', 'equalto', 'policy')|list -%}
+{%- set pol = pols[-1].detail if pols else none -%}
+{%- set lookups = events|selectattr('kind', 'equalto', 'tool')|list -%}
+{%- set checks = events|selectattr('kind', 'equalto', 'check')|list -%}
+{%- set case_events = events|selectattr('kind', 'equalto', 'case')|list -%}
+{%- if st == 'new' %}{% set stage = 'queue' %}
+{%- elif st == 'investigating' %}{% set stage = 'investigator' if intake else 'intake' %}
+{%- elif st == 'reviewing' %}{% set stage = 'reviewer' %}
+{%- elif st == 'awaiting_approval' %}{% set stage = 'policy' %}
+{%- elif st == 'executing' %}{% set stage = 'executor' %}
+{%- else %}{% set stage = '' %}{% endif -%}
+<div id="live" data-url="/cases/{{ case.id }}/live" data-final="{{ '1' if final else '0' }}">
+<p class="case-status">
+  <span>Status: <span class="status s-{{ case.status }}">{{ case.status.replace('_',' ') }}</span></span>
+  {% if case.order_id %}<span>order <strong class="mono">{{ case.order_id }}</strong></span>{% endif %}
+  <span>model calls <strong>{{ case.step_count }}</strong></span>
+  {% if not final %}<span class="live-note">updating live…</span>{% endif %}
+</p>
+
+{% for a in actions if a.state == 'awaiting_approval' %}
+<div class="decide">
+  <p class="decide-label">Needs your approval</p>
+  <p class="decide-title">{{ a.type|capitalize }} {{ a.amount_minor|money }} for {{ a.order_id }}.</p>
+  {% if a.last_error %}<p class="decide-why">{{ a.last_error }}</p>{% endif %}
+  <div class="actions-row">
+    <form method="post" action="/actions/{{ a.id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">Approve</button></form>
+    <form method="post" action="/actions/{{ a.id }}/reject"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Reject</button></form>
+  </div>
+  <p class="fine">Approving lets the executor make this {{ a.type }} once, with its intent key. Rejecting closes it without calling the provider.</p>
+</div>
+{% endfor %}
+
+{% for a in actions if a.state == 'awaiting_human' and case.status == 'needs_human' %}
+<div class="decide">
+  <p class="decide-label">Waiting for you</p>
+  <p class="decide-title">{{ a.type|capitalize }}{% if a.amount_minor %} {{ a.amount_minor|money }}{% endif %}{% if a.order_id %} for {{ a.order_id }}{% endif %}.
+  TwiceShy stopped and did not try again on its own.</p>
+  {% if a.last_error %}<p class="decide-why">Why: {{ a.last_error }}</p>{% endif %}
+  <div class="actions-row">
+    <form method="post" action="/actions/{{ a.id }}/check-again"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">Check provider again</button></form>
+    <form method="post" action="/actions/{{ a.id }}/close"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Close as failed</button></form>
+  </div>
+  <p class="fine">Checking asks the provider once, by the intent key. If it holds the
+  {{ a.type }}, the action is marked succeeded and the case goes on; if not, it stays with you. Nothing is sent again from here.
+  Closing marks the action failed without calling the provider, and closes the case.</p>
+</div>
+{% endfor %}
+
+<section class="section" id="flow" aria-labelledby="flow-h">
+  <div class="section-head"><h2 id="flow-h">Agent flow</h2><p class="hint">AI proposes · code decides · the executor acts</p></div>
+  <ol class="flow">
+    {#- Intake -#}
+    {%- if intake %}{% set ns = 'done' %}{% elif stage == 'intake' %}{% set ns = 'active' %}{% elif stage == 'queue' %}{% set ns = 'pending' %}{% else %}{% set ns = 'skipped' %}{% endif %}
+    <li class="node n-intake {{ ns }}">
+      <p class="node-kind">AI agent</p>
+      <h3>Intake</h3>
+      <p class="node-out">
+      {%- if intake -%}
+        {{ intake.category.replace('_', ' ')|capitalize }}{% if intake.order_id %} · {{ intake.order_id }}{% endif %}{% if intake.requested_amount_minor %} · asks {{ intake.requested_amount_minor|money }}{% endif %}
+        {%- if intake.suspicious_instructions %}<br><span class="flag">Instructions aimed at the system found</span>{% endif %}
+      {%- elif ns == 'active' %}Reading the message…{% elif ns == 'pending' %}Queued for a worker{% else %}Not run{% endif -%}
+      </p>
+      <p class="node-sub">Turns the message into a structured case.</p>
+    </li>
+    {#- Investigator -#}
+    {%- if proposal %}{% set ns = 'done' %}{% elif stage == 'investigator' %}{% set ns = 'active' %}{% elif stage in ('queue', 'intake') %}{% set ns = 'pending' %}{% else %}{% set ns = 'skipped' %}{% endif %}
+    <li class="node n-invest {{ ns }}">
+      <p class="node-kind">AI agent · read only</p>
+      <h3>Investigator</h3>
+      <p class="node-out">
+      {%- if proposal -%}
+        {%- if not proposal.order_found %}Order not found
+        {%- elif proposal.proposed_action == 'refund' %}Proposes a refund of {{ proposal.proposed_amount_minor|money }}
+        {%- elif proposal.proposed_action == 'message_only' %}Proposes a reply, no refund
+        {%- else %}Asks for a person{% endif %}
+        {%- if checks and checks[-1].detail.problems %}<br><span class="flag">Does not match the evidence</span>{% endif %}
+      {%- elif ns == 'active' %}Looking things up…{% elif ns == 'pending' %}Waits for intake{% else %}Not run{% endif -%}
+      </p>
+      <p class="node-sub">{{ lookups|length }} lookup{{ '' if lookups|length == 1 else 's' }}{% if checks %} · {{ 'evidence check failed' if checks[-1].detail.problems else 'evidence check passed' }}{% endif %}</p>
+    </li>
+    {#- Reviewer: refunds only -#}
+    {%- if review %}{% set ns = 'done' %}{% elif stage == 'reviewer' %}{% set ns = 'active' %}{% elif stage in ('queue', 'intake', 'investigator') %}{% set ns = 'pending' %}{% else %}{% set ns = 'skipped' %}{% endif %}
+    <li class="node n-review {{ ns }}{{ ' hold' if review and review.verdict != 'approve' }}">
+      <p class="node-kind">AI agent · fresh context</p>
+      <h3>Reviewer</h3>
+      <p class="node-out">
+      {%- if review -%}
+        {{ 'Approves the proposal' if review.verdict == 'approve' else 'Objects to the proposal' }}{% if review.issues %} · {{ review.issues|length }} issue{{ '' if review.issues|length == 1 else 's' }}{% endif %}
+      {%- elif ns == 'active' %}Reviewing the proposal…
+      {%- elif proposal and proposal.proposed_action != 'refund' %}Not needed: it reviews refunds only
+      {%- elif ns == 'pending' %}Waits for a proposal{% else %}Not run{% endif -%}
+      </p>
+      <p class="node-sub">Checks the proposal again, without the investigator's conversation.</p>
+    </li>
+    {#- Policy: code -#}
+    {%- if stage == 'policy' %}{% set ns = 'active hold' %}
+    {%- elif pol %}{% set ns = 'done ' ~ ({'auto_approve': 'ok', 'needs_human': 'hold', 'reject': 'stop'}.get(pol.decision, '')) %}
+    {%- elif stage in ('queue', 'intake', 'investigator', 'reviewer') %}{% set ns = 'pending' %}{% else %}{% set ns = 'skipped' %}{% endif %}
+    <li class="node n-policy {{ ns }}">
+      <p class="node-kind">Code · policy</p>
+      <h3>Policy</h3>
+      <p class="node-out">
+      {%- if stage == 'policy' %}Waiting for your approval
+      {%- elif pol -%}
+        {{ {'auto_approve': 'Approved automatically', 'needs_human': 'A person must approve', 'reject': 'Rejected'}.get(pol.decision, (pol.decision or '')|replace('_', ' ')) }}
+      {%- elif ns == 'pending' %}Waits for the agents{% else %}Not run{% endif -%}
+      </p>
+      <p class="node-sub">{% if pol and pol.reasons %}{{ pol.reasons[0]|truncate(120) }}{% else %}Limits, ceilings and evidence rules, in code.{% endif %}</p>
+    </li>
+    {#- Executor: code -#}
+    {%- if stage == 'executor' or actions|selectattr('state', 'equalto', 'executing')|list %}{% set ns = 'active' %}
+    {%- elif actions and not actions|rejectattr('state', 'equalto', 'succeeded')|list %}{% set ns = 'done ok' %}
+    {%- elif actions %}{% set ns = 'done' %}
+    {%- elif stage %}{% set ns = 'pending' %}{% else %}{% set ns = 'skipped' %}{% endif %}
+    {%- if actions|selectattr('state', 'equalto', 'failed')|list %}{% set ns = ns ~ ' stop' %}
+    {%- elif actions|selectattr('state', 'in', ('unknown', 'awaiting_human', 'awaiting_approval'))|list %}{% set ns = ns ~ ' hold' %}{% endif %}
+    <li class="node n-exec {{ ns }}">
+      <p class="node-kind">Code · executor</p>
+      <h3>Executor</h3>
+      <p class="node-out">
+      {%- for a in actions %}{{ a.type|capitalize }} {{ a.state.replace('_', ' ') }}{{ '' if loop.last else ' · ' }}{% else %}{{ 'Nothing to execute' if not stage else 'Waits for the policy' }}{% endfor -%}
+      </p>
+      <p class="node-sub">The only step that calls a provider, with the intent key as the idempotency key.</p>
+    </li>
+  </ol>
+  <div class="zones" aria-hidden="true"><span class="z-ai">AI proposes</span><span class="z-code">Code decides</span><span class="z-exec">Executor acts</span></div>
+  <p class="note">The agents only propose. The investigator's tools are read-only lookups, and no agent can call the payment
+  provider: code checks the policy, and the executor makes the call.
+  {%- if st in ('needs_human', 'failed', 'rejected') and case_events and (case_events[-1].detail.reason or case_events[-1].detail.reasons) %}
+  <br><strong>Stopped:</strong> {{ case_events[-1].detail.reason or (case_events[-1].detail.reasons | join('; ')) }}{% endif %}</p>
+</section>
+
+<section class="section" id="execution" aria-labelledby="exec-h">
+  <div class="section-head"><h2 id="exec-h">Execution</h2><p class="hint">Proposed → approval → ready → executing → outcome</p></div>
+  {% if receipts %}
+  <div class="exec-list">
+  {% for r in receipts %}{% set a = r.action %}
+  {%- set a_states = events|selectattr('kind', 'equalto', 'state')|selectattr('action_id', 'equalto', a.id)|list -%}
+  {%- set seen = a_states|map(attribute='to_state')|list -%}
+  <article class="card">
+    <div class="act-head">
+      <p class="act-title">{{ a.type|capitalize }} <span class="amt">{{ a.amount_minor|money }}</span></p>
+      <span class="state a-{{ a.state }}">{{ a.state.replace('_', ' ') }}</span>
+    </div>
+    <ol class="track" aria-label="Lifecycle of this {{ a.type }}">
+      <li class="tk done"><span class="tk-dot"></span><span class="tk-label">Proposed</span></li>
+      {%- if a.state == 'awaiting_approval' %}<li class="tk current"><span class="tk-dot"></span><span class="tk-label">Awaiting approval</span></li>
+      {%- elif 'awaiting_approval' in seen %}<li class="tk done"><span class="tk-dot"></span><span class="tk-label">Awaiting approval</span><span class="tk-note">approved by a person</span></li>
+      {%- elif a.state == 'rejected' %}<li class="tk"><span class="tk-dot"></span><span class="tk-label">Awaiting approval</span></li>
+      {%- else %}<li class="tk skipped"><span class="tk-dot"></span><span class="tk-label">Awaiting approval</span><span class="tk-note">not needed</span></li>{% endif %}
+      {%- for step, label in [('ready', 'Ready'), ('executing', 'Executing')] %}
+      <li class="tk {{ 'current' if a.state == step else ('done' if step in seen else '') }}"><span class="tk-dot"></span><span class="tk-label">{{ label }}</span></li>
+      {%- endfor %}
+      {%- set outcome = {'succeeded': 'Succeeded', 'failed': 'Failed', 'unknown': 'Unknown', 'awaiting_human': 'Waiting for a person', 'rejected': 'Rejected'} %}
+      {%- if a.state in outcome %}<li class="tk end e-{{ a.state }}"><span class="tk-dot"></span><span class="tk-label">{{ outcome[a.state] }}</span>
+        {%- if a.state == 'unknown' %}<span class="tk-note">being reconciled</span>{% elif a.state == 'awaiting_human' %}<span class="tk-note">not retried</span>{% endif %}</li>
+      {%- else %}<li class="tk"><span class="tk-dot"></span><span class="tk-label">Outcome</span></li>{% endif %}
+    </ol>
+    <p class="path" title="Every state this action passed through, in order">{{ (seen or ['proposed'])|join(' → ')|replace('_', ' ') }}</p>
+    {% if a.state == 'unknown' %}<p class="unknown-call"><strong>Outcome unknown.</strong> The provider's answer did not arrive, so nobody
+    can tell yet whether the {{ a.type }} happened. TwiceShy does not send it again blindly: reconciliation asks the provider by the intent key.</p>{% endif %}
+    <dl class="kv">
+      <dt>Intent key</dt><dd><code title="{{ a.intent_key }}">{{ a.intent_key[:16] }}…</code> (sent as the idempotency key)</dd>
+      <dt>Provider</dt><dd>{{ ('Simulated payment provider' if payments == 'sim' else 'Stripe, test mode') if a.type == 'refund' else 'Outbox (customer messages)' }}</dd>
+      <dt>Tries</dt><dd>{{ a.attempts }} <span class="muted small">(each with the same intent key)</span></dd>
+      <dt>Provider reference</dt><dd>{% if a.provider_ref %}<code>{{ a.provider_ref }}</code>{% else %}—{% endif %}</dd>
+      {% if a_states %}<dt>Last state change</dt><dd class="mono">{{ (a_states|last).created_at.strftime('%H:%M:%S') }} UTC</dd>{% endif %}
+      {% if a.last_error %}<dt>Last error</dt><dd class="muted">{{ a.last_error }}</dd>{% endif %}
+    </dl>
+    {% if payments == 'sim' or a.type == 'message' %}
+    {%- set n = r.found|length %}
+    <div class="receipt {{ 'once' if a.state == 'succeeded' and n == 1 else ('wrong' if n > 1 or (a.state == 'succeeded' and n == 0) else '') }}">
+      <div class="seal" aria-hidden="true"><b>{{ n }}</b><small>{{ 'record' if n == 1 else 'records' }}</small></div>
+      <div>
+        <p>The {{ 'payment provider' if a.type == 'refund' else 'outbox' }} holds <strong>{{ n }}</strong>
+        {{ 'record' if n == 1 else 'records' }} for this intent key{% if r.found %}: {% for f in r.found %}<code>{{ f.id }}</code>{{ ', ' if not loop.last }}{% endfor %}{% endif %}.</p>
+        {% if a.state == 'succeeded' and n == 1 %}<p><strong class="good">Happened exactly once.</strong></p>{% endif %}
+      </div>
+    </div>
+    {% else %}<p class="receipt">Provider reference <code>{{ a.provider_ref or '—' }}</code></p>{% endif %}
+  </article>
+  {% endfor %}
+  </div>
+  {% else %}<p class="empty">None yet. Models only propose; code creates actions after the policy check.</p>{% endif %}
+</section>
+
+<section class="section" id="reconciliation" aria-labelledby="rec-h">
+  {%- set recs = events|selectattr('detail.reconciled', 'defined')|list -%}
+  {%- set n_found = recs|selectattr('detail.reconciled', 'equalto', 'found')|list|length -%}
+  {%- set n_absent = recs|selectattr('detail.reconciled', 'equalto', 'confirmed_absent')|list|length -%}
+  {%- set n_unsure = recs|selectattr('detail.reconciled', 'equalto', 'cannot_tell')|list|length -%}
+  {%- set proof = (recs + (events|selectattr('kind', 'in', ('resolve', 'audit', 'stale'))|list) + (events|selectattr('detail.resolved', 'defined')|list))|sort(attribute='id') -%}
+  <div class="section-head"><h2 id="rec-h">Reconciliation</h2><p class="hint">When an outcome is unknown, ask the provider; never retry blindly</p></div>
+  <ul class="recon">
+    <li class="rc rc-found{{ ' lit' if n_found }}"><p class="rc-name">Found <b>{{ n_found }}</b></p>
+      <p class="rc-what">The provider has it. The action is marked succeeded and nothing is sent again.</p></li>
+    <li class="rc rc-absent{{ ' lit' if n_absent }}"><p class="rc-name">Confirmed absent <b>{{ n_absent }}</b></p>
+      <p class="rc-what">The provider has no record. It is sent again with the same idempotency key.</p></li>
+    <li class="rc rc-unknown{{ ' lit' if n_unsure }}"><p class="rc-name">Indeterminate <b>{{ n_unsure }}</b></p>
+      <p class="rc-what">The provider cannot say. Not retried: a person decides.</p></li>
+  </ul>
+  {% if proof %}
+  <ol class="recon-log">{% for e in proof %}<li><span class="t">{{ e.created_at.strftime('%H:%M:%S') }}</span><span>{{ line(e) }}</span></li>{% endfor %}</ol>
+  {% else %}<p class="note">{{ 'No reconciliation ran for this case.' if final else 'Nothing to reconcile so far.' }}</p>{% endif %}
+</section>
+
+<section class="section" id="timeline" aria-labelledby="tl-h">
+  <div class="section-head"><h2 id="tl-h">Timeline <span class="small muted">(UTC)</span></h2><p class="hint">Every event for this case, oldest first</p></div>
+  <div class="card">
+  <ul class="timeline">
+  {% for e in events %}<li class="k-{{ e.kind }}{% if e.to_state %} to-{{ e.to_state }}{% endif %}"><span class="t">{{ e.created_at.strftime('%H:%M:%S') }}</span>{{ line(e) }}</li>{% endfor %}
+  </ul>
+  </div>
+</section>
+
+{% if calls %}{% set t = call_totals %}
+<section class="section" id="calls" aria-labelledby="calls-h">
+<div class="section-head"><h2 id="calls-h">Model calls</h2><p class="hint">One row per call, failed calls included</p></div>
+<div class="table-wrap">
+<table class="calls">
+<thead><tr><th scope="col">#</th><th scope="col">Agent</th><th scope="col">Model</th><th scope="col" class="num">Tokens in</th><th scope="col" class="num">Tokens out</th><th scope="col" class="num">Latency</th><th scope="col" class="num">Cost</th><th scope="col"></th></tr></thead>
+<tbody>
+{% for c in calls %}<tr><td class="t">{{ loop.index }}</td><td>{{ c.agent }}</td><td class="mono small">{{ c.model }}</td><td class="num">{{ c.input_tokens }}</td><td class="num">{{ c.output_tokens }}</td><td class="num">{{ c.latency_ms }} ms</td><td class="num">{{ c.cost_usd_micros|usd }}</td><td>{% if c.error %}<span class="armed">failed: {{ c.error }}</span>{% endif %}</td></tr>
+{% endfor %}</tbody>
+<tfoot><tr><th></th><th colspan="2">Total: {{ calls|length }} call{{ '' if calls|length == 1 else 's' }}</th><th class="num">{{ t.input_tokens }}</th><th class="num">{{ t.output_tokens }}</th><th class="num">{{ t.latency_ms }} ms</th><th class="num">{{ t.cost_usd_micros|usd }}</th><th></th></tr></tfoot>
+</table>
+</div>
+<p class="note">{% if model.kind == 'recorded' %}Recorded model run: the token counts are the recorded model's. Replay calls no model, so the cost is $0 and the latency is playback time.
+{%- elif model.kind == 'scripted' %}Scripted test model: these numbers are placeholders, not a real model's.
+{%- else %}Cost is what the provider reports, or tokens times the price list in twiceshy/llm.py; a local Ollama model costs $0.{% endif %}</p>
+</section>
+{% endif %}
+</div>

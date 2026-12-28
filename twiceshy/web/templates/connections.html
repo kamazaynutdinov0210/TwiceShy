@@ -1,0 +1,109 @@
+{% extends "base.html" %}{% set active = 'connections' %}{% block title %}Connections{% endblock %}
+{% macro check_line(section) -%}{%- set r = results.get(section) -%}
+  <p class="check-line">
+    <button type="submit" class="quiet" formaction="/connections/test" name="section" value="{{ section }}" data-check-btn="{{ section }}">Check connection</button>
+    <span class="check{% if r %} {{ 'is-ok' if r.ok else 'is-bad' }}{% endif %}" data-check="{{ section }}" role="status" aria-live="polite">{% if r %}{{ r.message }}{% endif %}</span>
+  </p>
+{%- endmacro %}
+{% macro key_field(name, label, placeholder) -%}
+    <label class="field"><span class="field-label">{{ label }}</span>
+      <input type="password" name="key_{{ name }}" autocomplete="off" spellcheck="false" placeholder="{{ placeholder }}">
+      <span class="field-hint">{% if d.has(name) %}A key is saved (it ends in <code>{{ d.hints.get(name, '····') }}</code>). Leave this empty to keep it.{% else %}No key saved yet.{% endif %}</span>
+    </label>
+{%- endmacro %}
+{% macro choice(group, value, current, title, explain) -%}
+    <label class="choice"><input type="radio" name="{{ group }}" value="{{ value }}"{% if current == value %} checked{% endif %}>
+      <span class="choice-body"><b>{{ title }}</b><span>{{ explain }}</span></span></label>
+{%- endmacro %}
+{% block body %}
+<header class="page-head">
+  <p class="eyebrow">This computer · Desktop app</p>
+  <h1>Connections</h1>
+  <p class="lede">Choose which model writes the agents' proposals, which payment provider the executor calls, and
+  which database keeps your cases. Keys are encrypted by Windows for your account and never shown again. Saving
+  restarts TwiceShy in about 15 seconds.</p>
+</header>
+{% if notice %}<p class="banner is-bad" role="alert">{{ notice }}</p>{% endif %}
+{% if error %}<p class="banner is-bad" role="alert">{{ error }}</p>{% endif %}
+{% if done and not notice %}<p class="banner is-ok" role="status">Saved. TwiceShy restarted with these settings.</p>{% endif %}
+
+<section class="card" aria-labelledby="now-h">
+  <div class="card-title"><h2 id="now-h">Running now</h2><span class="hint">what this window uses</span></div>
+  <dl class="facts">
+    <div><dt>Model</dt><dd>{{ model.label }}</dd></div>
+    <div><dt>Payments</dt><dd>{{ 'Simulated payments' if payments == 'sim' else 'Stripe test mode' }}</dd></div>
+    <div><dt>Database</dt><dd>{{ db_labels.get(running_db, 'Set outside the desktop app') }}</dd></div>
+  </dl>
+</section>
+
+<form method="post" action="/connections/save" id="conn-form">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+
+<section class="card section conn" aria-labelledby="model-h">
+  <div class="card-title"><h2 id="model-h">Model provider</h2><span class="hint">AI proposes · code decides · executor acts</span></div>
+  <div class="choices">
+  {% for key, title, explain in providers %}
+    {{ choice('provider', key, d.model_provider, title, explain) }}
+  {% endfor %}
+  </div>
+  <div class="fields" data-for="ollama">
+    <label class="field"><span class="field-label">Ollama address</span>
+      <input name="ollama_url" value="{{ d.ollama_url }}" spellcheck="false"></label>
+    <label class="field"><span class="field-label">Model</span>
+      <input name="model_ollama" value="{{ d.models.get('ollama', '') }}" placeholder="{{ defaults.ollama }}" spellcheck="false"></label>
+  </div>
+  <div class="fields" data-for="openrouter">
+    {{ key_field('openrouter', 'OpenRouter API key', 'sk-or-…') }}
+    <label class="field"><span class="field-label">Model</span>
+      <input name="model_openrouter" value="{{ d.models.get('openrouter', '') }}" placeholder="{{ defaults.openrouter }}" spellcheck="false"></label>
+  </div>
+  <div class="fields" data-for="claude">
+    {{ key_field('claude', 'Anthropic API key', 'sk-ant-…') }}
+    <label class="field"><span class="field-label">Model</span>
+      <input name="model_claude" value="{{ d.models.get('claude', '') }}" placeholder="{{ defaults.claude }}" spellcheck="false" list="claude-models"></label>
+    <datalist id="claude-models"><option value="claude-opus-5-5"><option value="claude-opus-5-6"><option value="claude-sonnet-5-6"><option value="claude-haiku-5-5"><option value="claude-fable-5-2"></datalist>
+  </div>
+  {{ check_line('model') }}
+</section>
+
+<section class="card section conn" aria-labelledby="pay-h">
+  <div class="card-title"><h2 id="pay-h">Payments</h2><span class="hint">who the executor asks to refund</span></div>
+  <div class="choices">
+    {{ choice('payments', 'sim', d.payments, 'Simulated payments', 'A payment provider inside TwiceShy. No account, no real money.') }}
+    {{ choice('payments', 'stripe', d.payments, 'Stripe test mode', 'Real calls to Stripe with a test-mode key. Live keys are refused.') }}
+  </div>
+  <div class="fields" data-for="stripe">
+    {{ key_field('stripe', 'Stripe test-mode key', 'sk_test_… or rk_test_…') }}
+  </div>
+  {{ check_line('payments') }}
+</section>
+
+<section class="card section conn" aria-labelledby="db-h">
+  <div class="card-title"><h2 id="db-h">Database</h2><span class="hint">each database keeps its own cases</span></div>
+  <div class="choices">
+    {{ choice('db_mode', 'bundled', d.db_mode, 'Postgres inside TwiceShy', 'Runs from the app folder; the data stays in your Windows profile. Nothing to install.') }}
+    {{ choice('db_mode', 'docker', d.db_mode, 'Docker Desktop', 'A Postgres 17 container named twiceshy-desktop-db. Docker Desktop must be running.') }}
+    {{ choice('db_mode', 'url', d.db_mode, 'Postgres URL', 'A Postgres you already have, for example on Supabase.') }}
+  </div>
+  <div class="fields" data-for="url">
+    <label class="field"><span class="field-label">Postgres URL</span>
+      <input type="password" name="db_url" autocomplete="off" spellcheck="false" placeholder="postgresql://…">
+      <span class="field-hint">{% if d.has('database_url') %}A URL is saved. Leave this empty to keep it.{% else %}No URL saved yet.{% endif %}
+      It holds a password, so it is stored encrypted and never shown.</span></label>
+  </div>
+  {{ check_line('database') }}
+</section>
+
+<div class="actions-row section">
+  <button type="submit" class="primary">Save and restart</button>
+  <span class="hint">If the new settings do not start, TwiceShy goes back to the previous ones and says why.</span>
+</div>
+</form>
+
+<form method="post" action="/connections/quit" class="actions-row section quit-row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit" class="quiet">Quit TwiceShy</button>
+  <span class="hint">Stops the app, its workers and its database. Your cases stay.</span>
+</form>
+<script src="/static/connections.js"></script>
+{% endblock %}
