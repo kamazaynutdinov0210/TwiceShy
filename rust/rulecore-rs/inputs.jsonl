@@ -1,0 +1,992 @@
+{"fn": "action_step_allowed", "args": ["proposed", "proposed"]}
+{"fn": "action_step_allowed", "args": ["proposed", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["proposed", "ready"]}
+{"fn": "action_step_allowed", "args": ["proposed", "executing"]}
+{"fn": "action_step_allowed", "args": ["proposed", "unknown"]}
+{"fn": "action_step_allowed", "args": ["proposed", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["proposed", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["proposed", "failed"]}
+{"fn": "action_step_allowed", "args": ["proposed", "rejected"]}
+{"fn": "action_step_allowed", "args": ["proposed", ""]}
+{"fn": "action_step_allowed", "args": ["proposed", " "]}
+{"fn": "action_step_allowed", "args": ["proposed", "READY"]}
+{"fn": "action_step_allowed", "args": ["proposed", "ready "]}
+{"fn": "action_step_allowed", "args": ["proposed", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["proposed", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["proposed", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "proposed"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "ready"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "executing"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "unknown"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "failed"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "rejected"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", ""]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", " "]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "READY"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "ready "]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["awaiting_approval", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["ready", "proposed"]}
+{"fn": "action_step_allowed", "args": ["ready", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["ready", "ready"]}
+{"fn": "action_step_allowed", "args": ["ready", "executing"]}
+{"fn": "action_step_allowed", "args": ["ready", "unknown"]}
+{"fn": "action_step_allowed", "args": ["ready", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["ready", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["ready", "failed"]}
+{"fn": "action_step_allowed", "args": ["ready", "rejected"]}
+{"fn": "action_step_allowed", "args": ["ready", ""]}
+{"fn": "action_step_allowed", "args": ["ready", " "]}
+{"fn": "action_step_allowed", "args": ["ready", "READY"]}
+{"fn": "action_step_allowed", "args": ["ready", "ready "]}
+{"fn": "action_step_allowed", "args": ["ready", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["ready", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["ready", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["executing", "proposed"]}
+{"fn": "action_step_allowed", "args": ["executing", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["executing", "ready"]}
+{"fn": "action_step_allowed", "args": ["executing", "executing"]}
+{"fn": "action_step_allowed", "args": ["executing", "unknown"]}
+{"fn": "action_step_allowed", "args": ["executing", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["executing", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["executing", "failed"]}
+{"fn": "action_step_allowed", "args": ["executing", "rejected"]}
+{"fn": "action_step_allowed", "args": ["executing", ""]}
+{"fn": "action_step_allowed", "args": ["executing", " "]}
+{"fn": "action_step_allowed", "args": ["executing", "READY"]}
+{"fn": "action_step_allowed", "args": ["executing", "ready "]}
+{"fn": "action_step_allowed", "args": ["executing", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["executing", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["executing", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["unknown", "proposed"]}
+{"fn": "action_step_allowed", "args": ["unknown", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["unknown", "ready"]}
+{"fn": "action_step_allowed", "args": ["unknown", "executing"]}
+{"fn": "action_step_allowed", "args": ["unknown", "unknown"]}
+{"fn": "action_step_allowed", "args": ["unknown", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["unknown", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["unknown", "failed"]}
+{"fn": "action_step_allowed", "args": ["unknown", "rejected"]}
+{"fn": "action_step_allowed", "args": ["unknown", ""]}
+{"fn": "action_step_allowed", "args": ["unknown", " "]}
+{"fn": "action_step_allowed", "args": ["unknown", "READY"]}
+{"fn": "action_step_allowed", "args": ["unknown", "ready "]}
+{"fn": "action_step_allowed", "args": ["unknown", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["unknown", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["unknown", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "proposed"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "ready"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "executing"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "unknown"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "failed"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "rejected"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", ""]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", " "]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "READY"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "ready "]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["awaiting_human", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "proposed"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "ready"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "executing"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "unknown"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "failed"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "rejected"]}
+{"fn": "action_step_allowed", "args": ["succeeded", ""]}
+{"fn": "action_step_allowed", "args": ["succeeded", " "]}
+{"fn": "action_step_allowed", "args": ["succeeded", "READY"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "ready "]}
+{"fn": "action_step_allowed", "args": ["succeeded", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["succeeded", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["failed", "proposed"]}
+{"fn": "action_step_allowed", "args": ["failed", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["failed", "ready"]}
+{"fn": "action_step_allowed", "args": ["failed", "executing"]}
+{"fn": "action_step_allowed", "args": ["failed", "unknown"]}
+{"fn": "action_step_allowed", "args": ["failed", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["failed", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["failed", "failed"]}
+{"fn": "action_step_allowed", "args": ["failed", "rejected"]}
+{"fn": "action_step_allowed", "args": ["failed", ""]}
+{"fn": "action_step_allowed", "args": ["failed", " "]}
+{"fn": "action_step_allowed", "args": ["failed", "READY"]}
+{"fn": "action_step_allowed", "args": ["failed", "ready "]}
+{"fn": "action_step_allowed", "args": ["failed", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["failed", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["failed", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["rejected", "proposed"]}
+{"fn": "action_step_allowed", "args": ["rejected", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["rejected", "ready"]}
+{"fn": "action_step_allowed", "args": ["rejected", "executing"]}
+{"fn": "action_step_allowed", "args": ["rejected", "unknown"]}
+{"fn": "action_step_allowed", "args": ["rejected", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["rejected", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["rejected", "failed"]}
+{"fn": "action_step_allowed", "args": ["rejected", "rejected"]}
+{"fn": "action_step_allowed", "args": ["rejected", ""]}
+{"fn": "action_step_allowed", "args": ["rejected", " "]}
+{"fn": "action_step_allowed", "args": ["rejected", "READY"]}
+{"fn": "action_step_allowed", "args": ["rejected", "ready "]}
+{"fn": "action_step_allowed", "args": ["rejected", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["rejected", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["rejected", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["", "proposed"]}
+{"fn": "action_step_allowed", "args": ["", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["", "ready"]}
+{"fn": "action_step_allowed", "args": ["", "executing"]}
+{"fn": "action_step_allowed", "args": ["", "unknown"]}
+{"fn": "action_step_allowed", "args": ["", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["", "failed"]}
+{"fn": "action_step_allowed", "args": ["", "rejected"]}
+{"fn": "action_step_allowed", "args": ["", ""]}
+{"fn": "action_step_allowed", "args": ["", " "]}
+{"fn": "action_step_allowed", "args": ["", "READY"]}
+{"fn": "action_step_allowed", "args": ["", "ready "]}
+{"fn": "action_step_allowed", "args": ["", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["", "\u0000"]}
+{"fn": "action_step_allowed", "args": [" ", "proposed"]}
+{"fn": "action_step_allowed", "args": [" ", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": [" ", "ready"]}
+{"fn": "action_step_allowed", "args": [" ", "executing"]}
+{"fn": "action_step_allowed", "args": [" ", "unknown"]}
+{"fn": "action_step_allowed", "args": [" ", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": [" ", "succeeded"]}
+{"fn": "action_step_allowed", "args": [" ", "failed"]}
+{"fn": "action_step_allowed", "args": [" ", "rejected"]}
+{"fn": "action_step_allowed", "args": [" ", ""]}
+{"fn": "action_step_allowed", "args": [" ", " "]}
+{"fn": "action_step_allowed", "args": [" ", "READY"]}
+{"fn": "action_step_allowed", "args": [" ", "ready "]}
+{"fn": "action_step_allowed", "args": [" ", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": [" ", "no_such_state"]}
+{"fn": "action_step_allowed", "args": [" ", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["READY", "proposed"]}
+{"fn": "action_step_allowed", "args": ["READY", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["READY", "ready"]}
+{"fn": "action_step_allowed", "args": ["READY", "executing"]}
+{"fn": "action_step_allowed", "args": ["READY", "unknown"]}
+{"fn": "action_step_allowed", "args": ["READY", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["READY", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["READY", "failed"]}
+{"fn": "action_step_allowed", "args": ["READY", "rejected"]}
+{"fn": "action_step_allowed", "args": ["READY", ""]}
+{"fn": "action_step_allowed", "args": ["READY", " "]}
+{"fn": "action_step_allowed", "args": ["READY", "READY"]}
+{"fn": "action_step_allowed", "args": ["READY", "ready "]}
+{"fn": "action_step_allowed", "args": ["READY", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["READY", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["READY", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["ready ", "proposed"]}
+{"fn": "action_step_allowed", "args": ["ready ", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["ready ", "ready"]}
+{"fn": "action_step_allowed", "args": ["ready ", "executing"]}
+{"fn": "action_step_allowed", "args": ["ready ", "unknown"]}
+{"fn": "action_step_allowed", "args": ["ready ", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["ready ", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["ready ", "failed"]}
+{"fn": "action_step_allowed", "args": ["ready ", "rejected"]}
+{"fn": "action_step_allowed", "args": ["ready ", ""]}
+{"fn": "action_step_allowed", "args": ["ready ", " "]}
+{"fn": "action_step_allowed", "args": ["ready ", "READY"]}
+{"fn": "action_step_allowed", "args": ["ready ", "ready "]}
+{"fn": "action_step_allowed", "args": ["ready ", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["ready ", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["ready ", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "proposed"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "ready"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "executing"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "unknown"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "failed"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "rejected"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", ""]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", " "]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "READY"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "ready "]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["r\u00e9ady", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "proposed"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "ready"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "executing"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "unknown"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "failed"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "rejected"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", ""]}
+{"fn": "action_step_allowed", "args": ["no_such_state", " "]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "READY"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "ready "]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["no_such_state", "\u0000"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "proposed"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "awaiting_approval"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "ready"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "executing"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "unknown"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "awaiting_human"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "succeeded"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "failed"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "rejected"]}
+{"fn": "action_step_allowed", "args": ["\u0000", ""]}
+{"fn": "action_step_allowed", "args": ["\u0000", " "]}
+{"fn": "action_step_allowed", "args": ["\u0000", "READY"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "ready "]}
+{"fn": "action_step_allowed", "args": ["\u0000", "r\u00e9ady"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "no_such_state"]}
+{"fn": "action_step_allowed", "args": ["\u0000", "\u0000"]}
+{"fn": "case_step_allowed", "args": ["new", "new", false]}
+{"fn": "case_step_allowed", "args": ["new", "new", true]}
+{"fn": "case_step_allowed", "args": ["new", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["new", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["new", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["new", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["new", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["new", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["new", "executing", false]}
+{"fn": "case_step_allowed", "args": ["new", "executing", true]}
+{"fn": "case_step_allowed", "args": ["new", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["new", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["new", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["new", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["new", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["new", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["new", "failed", false]}
+{"fn": "case_step_allowed", "args": ["new", "failed", true]}
+{"fn": "case_step_allowed", "args": ["new", "", false]}
+{"fn": "case_step_allowed", "args": ["new", "", true]}
+{"fn": "case_step_allowed", "args": ["new", " ", false]}
+{"fn": "case_step_allowed", "args": ["new", " ", true]}
+{"fn": "case_step_allowed", "args": ["new", "READY", false]}
+{"fn": "case_step_allowed", "args": ["new", "READY", true]}
+{"fn": "case_step_allowed", "args": ["new", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["new", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["new", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["new", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["new", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["new", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["new", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["new", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "new", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "new", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "executing", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "executing", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "failed", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "failed", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "", true]}
+{"fn": "case_step_allowed", "args": ["investigating", " ", false]}
+{"fn": "case_step_allowed", "args": ["investigating", " ", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "READY", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "READY", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["investigating", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["investigating", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "new", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "new", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "executing", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "executing", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "failed", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "failed", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", " ", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", " ", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "READY", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "READY", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["reviewing", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["reviewing", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "new", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "new", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "executing", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "executing", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "failed", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "failed", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", " ", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", " ", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "READY", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "READY", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["awaiting_approval", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["executing", "new", false]}
+{"fn": "case_step_allowed", "args": ["executing", "new", true]}
+{"fn": "case_step_allowed", "args": ["executing", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["executing", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["executing", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["executing", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["executing", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["executing", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["executing", "executing", false]}
+{"fn": "case_step_allowed", "args": ["executing", "executing", true]}
+{"fn": "case_step_allowed", "args": ["executing", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["executing", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["executing", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["executing", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["executing", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["executing", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["executing", "failed", false]}
+{"fn": "case_step_allowed", "args": ["executing", "failed", true]}
+{"fn": "case_step_allowed", "args": ["executing", "", false]}
+{"fn": "case_step_allowed", "args": ["executing", "", true]}
+{"fn": "case_step_allowed", "args": ["executing", " ", false]}
+{"fn": "case_step_allowed", "args": ["executing", " ", true]}
+{"fn": "case_step_allowed", "args": ["executing", "READY", false]}
+{"fn": "case_step_allowed", "args": ["executing", "READY", true]}
+{"fn": "case_step_allowed", "args": ["executing", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["executing", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["executing", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["executing", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["executing", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["executing", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["executing", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["executing", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "new", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "new", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "executing", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "executing", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "failed", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "failed", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "", true]}
+{"fn": "case_step_allowed", "args": ["resolved", " ", false]}
+{"fn": "case_step_allowed", "args": ["resolved", " ", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "READY", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "READY", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["resolved", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["resolved", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "new", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "new", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "executing", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "executing", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "failed", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "failed", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", " ", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", " ", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "READY", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "READY", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["needs_human", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["needs_human", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "new", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "new", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "executing", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "executing", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "failed", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "failed", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "", true]}
+{"fn": "case_step_allowed", "args": ["rejected", " ", false]}
+{"fn": "case_step_allowed", "args": ["rejected", " ", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "READY", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "READY", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["rejected", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["rejected", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["failed", "new", false]}
+{"fn": "case_step_allowed", "args": ["failed", "new", true]}
+{"fn": "case_step_allowed", "args": ["failed", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["failed", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["failed", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["failed", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["failed", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["failed", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["failed", "executing", false]}
+{"fn": "case_step_allowed", "args": ["failed", "executing", true]}
+{"fn": "case_step_allowed", "args": ["failed", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["failed", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["failed", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["failed", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["failed", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["failed", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["failed", "failed", false]}
+{"fn": "case_step_allowed", "args": ["failed", "failed", true]}
+{"fn": "case_step_allowed", "args": ["failed", "", false]}
+{"fn": "case_step_allowed", "args": ["failed", "", true]}
+{"fn": "case_step_allowed", "args": ["failed", " ", false]}
+{"fn": "case_step_allowed", "args": ["failed", " ", true]}
+{"fn": "case_step_allowed", "args": ["failed", "READY", false]}
+{"fn": "case_step_allowed", "args": ["failed", "READY", true]}
+{"fn": "case_step_allowed", "args": ["failed", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["failed", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["failed", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["failed", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["failed", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["failed", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["failed", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["failed", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["", "new", false]}
+{"fn": "case_step_allowed", "args": ["", "new", true]}
+{"fn": "case_step_allowed", "args": ["", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["", "executing", false]}
+{"fn": "case_step_allowed", "args": ["", "executing", true]}
+{"fn": "case_step_allowed", "args": ["", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["", "failed", false]}
+{"fn": "case_step_allowed", "args": ["", "failed", true]}
+{"fn": "case_step_allowed", "args": ["", "", false]}
+{"fn": "case_step_allowed", "args": ["", "", true]}
+{"fn": "case_step_allowed", "args": ["", " ", false]}
+{"fn": "case_step_allowed", "args": ["", " ", true]}
+{"fn": "case_step_allowed", "args": ["", "READY", false]}
+{"fn": "case_step_allowed", "args": ["", "READY", true]}
+{"fn": "case_step_allowed", "args": ["", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["", "\u0000", true]}
+{"fn": "case_step_allowed", "args": [" ", "new", false]}
+{"fn": "case_step_allowed", "args": [" ", "new", true]}
+{"fn": "case_step_allowed", "args": [" ", "investigating", false]}
+{"fn": "case_step_allowed", "args": [" ", "investigating", true]}
+{"fn": "case_step_allowed", "args": [" ", "reviewing", false]}
+{"fn": "case_step_allowed", "args": [" ", "reviewing", true]}
+{"fn": "case_step_allowed", "args": [" ", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": [" ", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": [" ", "executing", false]}
+{"fn": "case_step_allowed", "args": [" ", "executing", true]}
+{"fn": "case_step_allowed", "args": [" ", "resolved", false]}
+{"fn": "case_step_allowed", "args": [" ", "resolved", true]}
+{"fn": "case_step_allowed", "args": [" ", "needs_human", false]}
+{"fn": "case_step_allowed", "args": [" ", "needs_human", true]}
+{"fn": "case_step_allowed", "args": [" ", "rejected", false]}
+{"fn": "case_step_allowed", "args": [" ", "rejected", true]}
+{"fn": "case_step_allowed", "args": [" ", "failed", false]}
+{"fn": "case_step_allowed", "args": [" ", "failed", true]}
+{"fn": "case_step_allowed", "args": [" ", "", false]}
+{"fn": "case_step_allowed", "args": [" ", "", true]}
+{"fn": "case_step_allowed", "args": [" ", " ", false]}
+{"fn": "case_step_allowed", "args": [" ", " ", true]}
+{"fn": "case_step_allowed", "args": [" ", "READY", false]}
+{"fn": "case_step_allowed", "args": [" ", "READY", true]}
+{"fn": "case_step_allowed", "args": [" ", "ready ", false]}
+{"fn": "case_step_allowed", "args": [" ", "ready ", true]}
+{"fn": "case_step_allowed", "args": [" ", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": [" ", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": [" ", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": [" ", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": [" ", "\u0000", false]}
+{"fn": "case_step_allowed", "args": [" ", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["READY", "new", false]}
+{"fn": "case_step_allowed", "args": ["READY", "new", true]}
+{"fn": "case_step_allowed", "args": ["READY", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["READY", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["READY", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["READY", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["READY", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["READY", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["READY", "executing", false]}
+{"fn": "case_step_allowed", "args": ["READY", "executing", true]}
+{"fn": "case_step_allowed", "args": ["READY", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["READY", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["READY", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["READY", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["READY", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["READY", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["READY", "failed", false]}
+{"fn": "case_step_allowed", "args": ["READY", "failed", true]}
+{"fn": "case_step_allowed", "args": ["READY", "", false]}
+{"fn": "case_step_allowed", "args": ["READY", "", true]}
+{"fn": "case_step_allowed", "args": ["READY", " ", false]}
+{"fn": "case_step_allowed", "args": ["READY", " ", true]}
+{"fn": "case_step_allowed", "args": ["READY", "READY", false]}
+{"fn": "case_step_allowed", "args": ["READY", "READY", true]}
+{"fn": "case_step_allowed", "args": ["READY", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["READY", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["READY", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["READY", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["READY", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["READY", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["READY", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["READY", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "new", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "new", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "executing", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "executing", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "failed", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "failed", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "", true]}
+{"fn": "case_step_allowed", "args": ["ready ", " ", false]}
+{"fn": "case_step_allowed", "args": ["ready ", " ", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "READY", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "READY", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["ready ", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["ready ", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "new", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "new", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "executing", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "executing", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "failed", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "failed", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", " ", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", " ", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "READY", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "READY", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["r\u00e9ady", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "new", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "new", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "executing", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "executing", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "failed", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "failed", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", " ", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", " ", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "READY", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "READY", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["no_such_state", "\u0000", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "new", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "new", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "investigating", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "investigating", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "reviewing", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "reviewing", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "awaiting_approval", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "awaiting_approval", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "executing", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "executing", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "resolved", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "resolved", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "needs_human", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "needs_human", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "rejected", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "rejected", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "failed", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "failed", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", " ", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", " ", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "READY", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "READY", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "ready ", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "ready ", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "r\u00e9ady", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "r\u00e9ady", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "no_such_state", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "no_such_state", true]}
+{"fn": "case_step_allowed", "args": ["\u0000", "\u0000", false]}
+{"fn": "case_step_allowed", "args": ["\u0000", "\u0000", true]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, -1, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, -1, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, -1, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, -1, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, -1, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 0, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 0, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 1, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 1, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 1, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 1, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 1, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2499, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2499, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 2499, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 2499, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2499, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 2500, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 2500, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 4999, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 4999, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 4999, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 4999, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 4999, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 5000, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 5000, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 5000, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 5000, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 5000, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 5001, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 5001, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 5001, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 5001, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 5001, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12899, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12899, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 12899, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 12899, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12899, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12900, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12900, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 12900, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 12900, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12900, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12901, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12901, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 12901, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 12901, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 12901, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 10000000000, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 10000000000, "MYR", 100000000000, true, false, 0, null, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 10400, 10000000000, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 20000, 10000000000, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 10000000000, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17501, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 0, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17500, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17501, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 0, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17500, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17501, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 0, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17500, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, true, 17501, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17501, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 0, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17500, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17501, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 0, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17500, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17501, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 0, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17500, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 17501, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17501, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 0, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17500, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17501, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 0, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17500, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17501, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 0, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17500, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, true, 17501, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17500, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17501, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 0, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17500, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17501, 20000, ["the investigator never read the shipment, but a refund needs it"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 0, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17500, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17501, 20000, ["a", "b; c", "\u00e9\ud83d\ude00"]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 0, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17500, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, false, false, 17501, 20000, [""]]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MYR", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "myr", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["myr", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "myr", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "MyR", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["MyR", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "MyR", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "USD", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["USD", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "USD", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u00df", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u00df", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u00df", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\ufb01", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\ufb01", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\ufb01", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u0149", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u0149", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u0149", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u0131", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u0131", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u0131", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u0130", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u0130", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u0130", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u00e9", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u00e9", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u00e9", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u01c6", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u01c6", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u01c6", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u10d0", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u10d0", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u10d0", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\ud83d\ude00", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\ud83d\ude00", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\ud83d\ude00", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "ORD-1001", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["ORD-1001", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "ORD-1001", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "a|b", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["a|b", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "a|b", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "a\",\"b", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["a\",\"b", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "a\",\"b", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "back\\slash", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["back\\slash", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "back\\slash", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "tab\tline\nret\rff\fbs\b", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["tab\tline\nret\rff\fbs\b", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "tab\tline\nret\rff\fbs\b", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u0000\u001f\u007f\u0080", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u0000\u001f\u007f\u0080", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u0000\u001f\u007f\u0080", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "/", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["/", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "/", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u00e9 \u00df \u0130 \u0131 \u0149 \u01f0 \ufb01", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u00e9 \u00df \u0130 \u0131 \u0149 \u01f0 \ufb01", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u00e9 \u00df \u0130 \u0131 \u0149 \u01f0 \ufb01", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u2028\u2029", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u2028\u2029", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u2028\u2029", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\u65e5\u672c", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\u65e5\u672c", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\u65e5\u672c", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "\ud83d\ude00", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["\ud83d\ude00", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "\ud83d\ude00", "c1"]}
+{"fn": "policy_decision", "args": ["MYR", 12900, 0, 2500, "RM 1,000.00", 5000, true, false, 0, 20000, []]}
+{"fn": "policy_decision", "args": ["RM 1,000.00", 0, 0, 0, "MYR", 5000, true, false, 0, 20000, []]}
+{"fn": "intent_digest", "args": ["shop-kedai-contoh", "ORD-1001", "refund", 2500, "RM 1,000.00", "c1"]}
+{"fn": "intent_digest", "args": ["", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "", "", null, null, ""]}
+{"fn": "intent_digest", "args": ["ORD-1001", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "ORD-1001", null, null, "ORD-1001"]}
+{"fn": "intent_digest", "args": ["a|b", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "a|b", "a|b", null, null, "a|b"]}
+{"fn": "intent_digest", "args": ["a\",\"b", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "a\",\"b", "a\",\"b", null, null, "a\",\"b"]}
+{"fn": "intent_digest", "args": ["back\\slash", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "back\\slash", "back\\slash", null, null, "back\\slash"]}
+{"fn": "intent_digest", "args": ["tab\tline\nret\rff\fbs\b", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "tab\tline\nret\rff\fbs\b", "tab\tline\nret\rff\fbs\b", null, null, "tab\tline\nret\rff\fbs\b"]}
+{"fn": "intent_digest", "args": ["\u0000\u001f\u007f\u0080", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "\u0000\u001f\u007f\u0080", "\u0000\u001f\u007f\u0080", null, null, "\u0000\u001f\u007f\u0080"]}
+{"fn": "intent_digest", "args": ["/", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "/", "/", null, null, "/"]}
+{"fn": "intent_digest", "args": ["\u00e9 \u00df \u0130 \u0131 \u0149 \u01f0 \ufb01", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "\u00e9 \u00df \u0130 \u0131 \u0149 \u01f0 \ufb01", "\u00e9 \u00df \u0130 \u0131 \u0149 \u01f0 \ufb01", null, null, "\u00e9 \u00df \u0130 \u0131 \u0149 \u01f0 \ufb01"]}
+{"fn": "intent_digest", "args": ["\u2028\u2029", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "\u2028\u2029", "\u2028\u2029", null, null, "\u2028\u2029"]}
+{"fn": "intent_digest", "args": ["\u65e5\u672c", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "\u65e5\u672c", "\u65e5\u672c", null, null, "\u65e5\u672c"]}
+{"fn": "intent_digest", "args": ["\ud83d\ude00", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "\ud83d\ude00", "\ud83d\ude00", null, null, "\ud83d\ude00"]}
+{"fn": "intent_digest", "args": ["RM 1,000.00", "ORD-1001", "refund", 2500, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "RM 1,000.00", "RM 1,000.00", null, null, "RM 1,000.00"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", null, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", 0, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", -1, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", 1, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", 10000000000, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", 9007199254740992, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", 9007199254740993, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", 9223372036854775807, "MYR", "c1"]}
+{"fn": "intent_digest", "args": ["s", "ORD-1001", "refund", -9223372036854775808, "MYR", "c1"]}

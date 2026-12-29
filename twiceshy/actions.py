@@ -1,8 +1,7 @@
 """Proposing actions and moving them between states. Every change writes an event in the same transaction."""
 from psycopg.types.json import Jsonb
 
-from . import events, states
-from .intent import intent_key
+from . import events, rules, states
 
 # Columns a transition may set besides state. Anything else is immutable (DB trigger agrees).
 _SETTABLE = {"lease_owner", "lease_expires_at", "provider_ref", "last_error", "approved_by",
@@ -10,7 +9,7 @@ _SETTABLE = {"lease_owner", "lease_expires_at", "provider_ref", "last_error", "a
 
 
 def _propose(conn, case, *, type_: str, amount_minor, currency, payload: dict, actor: str):
-    key = intent_key(shop_id=case["shop_id"], order_id=case["order_id"], action_type=type_,
+    key = rules.intent_key(shop_id=case["shop_id"], order_id=case["order_id"], action_type=type_,
                      amount_minor=amount_minor, currency=currency, case_id=case["id"])
     with conn.transaction():
         row = conn.execute(
@@ -61,7 +60,7 @@ def transition(conn, action_id, to_state: str, *, actor: str, from_states: tuple
     (or not leased by lease_owner): someone else got there first. Caller owns the transaction.
     lease_seconds sets a fresh lease measured on the database clock."""
     for f in from_states:
-        states.check(f, to_state)
+        rules.check_action_step(f, to_state)
     fields = dict(fields or {})
     bad = set(fields) - _SETTABLE
     if bad:

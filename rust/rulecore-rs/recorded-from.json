@@ -1,0 +1,57 @@
+{
+  "unit": "twiceshy/rulecore.py",
+  "files": 2,
+  "fingerprint": "0b913f0be80c532c",
+  "file_sha256": {
+    "twiceshy/intent.py": "f8447a1b899a1c6bab512ff38e9906f4e1bf83c4de9ed8e0a23fe28e0e89cf7e",
+    "twiceshy/rulecore.py": "bba8a206f4ef9c64efde390d339e239d4adeb99451b41cea337e0f5d97d55ed6"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 2033,
+  "cases_hash": "ee87057f0561110b",
+  "coverage": {
+    "lines": 66,
+    "reached": 66,
+    "files": [
+      {
+        "file": "twiceshy/rulecore.py",
+        "lines": 66,
+        "reached": 66,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 2033,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "python",
+    "version": "Python 3.12.13"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/rulecore-rs",
+      "--inputs",
+      "rust/rulecore-rs/inputs.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

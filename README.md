@@ -118,7 +118,8 @@ stateDiagram-v2
 | Job queue (`FOR UPDATE SKIP LOCKED`), sweeper | [twiceshy/jobs.py](twiceshy/jobs.py) |
 | Three agents, schemas, read-only tools, prompts | [twiceshy/agents/](twiceshy/agents/), [twiceshy/pipeline.py](twiceshy/pipeline.py) |
 | Checks on the agents: repeat guard, proposal vs evidence, model-call log | [twiceshy/pipeline.py](twiceshy/pipeline.py), [twiceshy/consistency.py](twiceshy/consistency.py) |
-| Policy as code | [twiceshy/policy.py](twiceshy/policy.py) |
+| Policy as code | [twiceshy/rulecore.py](twiceshy/rulecore.py), [twiceshy/policy.py](twiceshy/policy.py) |
+| Optional Rust version of the rules, off by default | [rust/rulecore-rs/src/port.rs](rust/rulecore-rs/src/port.rs), [twiceshy/rules.py](twiceshy/rules.py), [docs/RUST_MIGRATION.md](docs/RUST_MIGRATION.md) |
 | Model providers, replay and recording | [twiceshy/models.py](twiceshy/models.py), [twiceshy/llm.py](twiceshy/llm.py), [twiceshy/recording.py](twiceshy/recording.py) |
 | Payments: simulated / Stripe test mode | [twiceshy/providers/sim.py](twiceshy/providers/sim.py), [twiceshy/providers/stripe.py](twiceshy/providers/stripe.py) |
 | Outbox service (HTTP, deliberately no idempotency) | [twiceshy/outbox_service.py](twiceshy/outbox_service.py) |

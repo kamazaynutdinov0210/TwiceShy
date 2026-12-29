@@ -61,6 +61,7 @@ not a test-mode key, an unknown provider name or a bad `TRUSTED_PROXY_HOPS` stop
 | `PAYMENTS_PROVIDER` | `sim` | `sim` (simulated, in the database) or `stripe` |
 | `STRIPE_SECRET_KEY` | none | Needed for `stripe`. Only a test-mode key (`sk_test_` or `rk_test_`) is accepted |
 | `TRUSTED_PROXY_HOPS` | `0` | Proxies in front of the app that append to `X-Forwarded-For`; a whole number from 0 to 5. 3 on Render |
+| `RULES_ENGINE` | `python` | Which version of the refund rules answers: `python`, `shadow` (Python answers, Rust is compared) or `rust`. `shadow` and `rust` need the built Rust module and stop the start without it; the Docker image does not have it ([why, and how to build it](RUST_MIGRATION.md)) |
 | `WORKER_PROCESSES` | `2` | Worker processes the supervisor keeps running. With 1, "Kill a worker process now" is always refused |
 | `WORKER_LEASE_SECONDS` | `20` | The lease on a claimed job and on an action being executed. Must be more than twice `PROVIDER_TIMEOUT_SECONDS` |
 | `PROVIDER_TIMEOUT_SECONDS` | `5` | Timeout of one provider call, for the workers and for "Check provider again" |
@@ -158,6 +159,8 @@ as well; after a Break-it database blip, that is expected.
 | `audit_problem` | ERROR | The provider holds `records=` records for an action that succeeded (one is right); the case went to a person | For a message, the customer got it twice (or not at all, with 0) |
 | `audit_unavailable` | WARNING | The provider could not be searched; the audit tries again on a later sweep | |
 | `housekeeping` | INFO | Idle visitor sandboxes were deleted (`purged_sandboxes=`) | |
+| `rules_mismatch` | ERROR | `RULES_ENGINE=shadow`: Rust gave another answer than Python (`rule=`, both answers). Python's was used | Do not switch to `rust`. Rebuild the module, and if it stays, record the case and fix the port |
+| `rules_failed` | ERROR | `RULES_ENGINE=rust`: the Rust rule failed on a call (`rule=`). A failed policy sends the case to a person; for a state step or a key, Python answered | Set `RULES_ENGINE=python` and restart |
 | `pipeline_error` | ERROR | A bug or a database blip in the middle of a case; the case went to a person | Read the error name; look at the case |
 | `case_created` | INFO | A visitor sent a request (`sample=`, or `free_text`) | |
 | `action_approved`, `action_rejected` | INFO | A visitor decided an approval | |

@@ -97,7 +97,7 @@ and drive them with their own executor, so they never compete with the demo for 
    succeeded the case is `resolved`.
 
 A visitor approves or rejects a refund in `awaiting_approval` on the case page. Case statuses follow
-`CASE_TRANSITIONS` in `twiceshy/states.py`: `pipeline._set_status` refuses any other move and logs each one.
+`CASE_TRANSITIONS` in `twiceshy/rulecore.py`: `pipeline._set_status` refuses any other move and logs each one.
 The moves out of `needs_human` (`PERSON_CASE_TRANSITIONS`) need `person=True`, which only the resolve panel's
 actions pass.
 
@@ -117,7 +117,7 @@ it. It is sent to the provider as the idempotency key and stored in the provider
 lookup finds the action later. The database also allows only one refund and one message per case (migration
 005), so a model that changes its mind between runs cannot create a second action with a different key.
 
-**State machine.** The allowed moves are in `TRANSITIONS` in `twiceshy/states.py`, and the `actions_guard`
+**State machine.** The allowed moves are in `TRANSITIONS` in `twiceshy/rulecore.py`, and the `actions_guard`
 trigger (migrations 004 and 009) enforces the same table in the database. An action must be inserted as
 `proposed`, and only its state and execution fields may change afterwards.
 
@@ -247,7 +247,9 @@ nothing. The app connects as the table owner. The migrations, one line each:
 | `twiceshy/pipeline.py` | The case pipeline, budgets, case statuses, the resolve panel's actions |
 | `twiceshy/agents/` | Prompts, output schemas and the read-only tools |
 | `twiceshy/consistency.py`, `twiceshy/message_guard.py` | Proposal against evidence; the draft reply check |
-| `twiceshy/policy.py` | The refund policy |
+| `twiceshy/rulecore.py` | The rules as pure functions: the refund policy and both state tables |
+| `twiceshy/policy.py` | What the policy's inputs mean; asks `rules.py` |
+| `twiceshy/rules.py`, `rust/rulecore-rs/` | Chooses the Python or the Rust version of the rules (`RULES_ENGINE`, Python by default); the Rust port ([RUST_MIGRATION.md](RUST_MIGRATION.md)) |
 | `twiceshy/actions.py`, `twiceshy/states.py`, `twiceshy/intent.py` | Actions, their state machine and their intent keys |
 | `twiceshy/executor.py` | Claim, execute, save under the lease, reconcile |
 | `twiceshy/jobs.py`, `twiceshy/worker.py`, `twiceshy/supervisor.py` | The queue, the worker loop and the sweeper, the process supervisor |

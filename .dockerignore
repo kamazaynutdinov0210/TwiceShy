@@ -8,6 +8,7 @@ __pycache__
 .verify-requirements.txt
 tests
 docs
+rust
 *.md
 !README.md
 build

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pydantic import ValidationError
 from psycopg.types.json import Jsonb
 
-from . import actions, consistency, events, jobs, logs, message_guard, switches
+from . import actions, consistency, events, jobs, logs, message_guard, rules, switches
 from .agents import prompts, schemas
 from .agents.tools import TOOL_DEFS, ToolBox
 from .db import connect
@@ -21,7 +21,7 @@ from .llm import LLM, LLMError, LLMResponse
 from .policy import OrderFacts, decide_refund
 from .providers.base import ActionRequest, ProviderMismatch
 from .recording import NoRecording
-from .states import CASE_TRANSITIONS, MONEY_AT_RISK, PERSON_CASE_TRANSITIONS, TERMINAL, IllegalTransition
+from .states import MONEY_AT_RISK, TERMINAL, IllegalTransition
 
 log = logs.setup("twiceshy.pipeline")
 
@@ -670,8 +670,7 @@ def _set_status(conn, case, status: str, actor: str, detail: dict | None = None,
     old = _lock_status(conn, case)
     if old == status:
         return True
-    allowed = CASE_TRANSITIONS.get(old, set()) | (PERSON_CASE_TRANSITIONS.get(old, set()) if person else set())
-    if status not in allowed:
+    if not rules.case_step_allowed(old, status, by_person=person):
         return False
     conn.execute("update cases set status = %s, updated_at = now() where id = %s", (status, case["id"]))
     events.log(conn, sandbox_id=case["sandbox_id"], case_id=case["id"], kind="case", actor=actor,

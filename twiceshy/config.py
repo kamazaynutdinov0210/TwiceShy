@@ -6,6 +6,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import rules
+
 ROOT = Path(__file__).resolve().parent.parent
 DOTENV_PATH = ROOT / ".env"
 RECORDINGS_DIR = ROOT / "recordings"
@@ -91,6 +93,11 @@ def load_settings() -> Settings:
     if hops not in {str(n) for n in range(MAX_PROXY_HOPS + 1)}:
         raise ConfigError(f"TRUSTED_PROXY_HOPS must be a whole number from 0 to {MAX_PROXY_HOPS}: the number "
                           f"of proxies in front of the app (3 on Render), got {hops!r}")
+
+    try:
+        rules.self_check()
+    except (ValueError, rules.RustRulesError) as e:
+        raise ConfigError(str(e)) from e
 
     return Settings(
         database_url=database_url,
