@@ -1,5 +1,6 @@
 """Break-it switches, the outbox over HTTP, the Stripe adapter (mocked), the web app's safety
 features, the worker supervisor, and log redaction."""
+import asyncio
 import json
 import logging
 import os
@@ -21,7 +22,8 @@ from twiceshy.db import connect
 from twiceshy.executor import Executor, Hooks
 from twiceshy.llm import ScriptedLLM
 from twiceshy.outbox_service import create_app
-from twiceshy.providers.base import ActionRequest, ProviderRateLimited, ProviderRejected, ProviderUnavailable, ProviderUnknown
+from twiceshy.providers.base import (ActionRequest, ProviderMismatch, ProviderRateLimited, ProviderRejected,
+                                     ProviderUnavailable, ProviderUnknown)
 from twiceshy.providers.faults import FaultyProvider
 from twiceshy.providers.outbox import HttpOutboxProvider, OutboxProvider
 from twiceshy.providers.sim import SimRefundProvider
@@ -160,7 +162,7 @@ class FakeStripe:
             key = request.headers["Idempotency-Key"]
             if key in self.by_key:
                 return httpx.Response(200, json=self.by_key[key])
-            r = {"id": f"re_{len(self.refunds) + 1}", "object": "refund", "amount": int(form["amount"]),
+            r = {"id": f"re_{len(self.refunds) + 1}", "object": "refund", "amount": int(form["amount"]), "currency": "myr",
                  "charge": form["charge"], "status": "succeeded", "metadata": {"intent_key": form["metadata[intent_key]"]}}
             self.refunds.insert(0, r)
             self.by_key[key] = r
@@ -233,6 +235,73 @@ def test_stripe_records_lists_every_refund_for_the_intent_key_across_pages():
     second = s.execute(REQ, 5)
     assert sorted(s.records(REQ, 5)) == sorted([first, second])
     assert s.records(ActionRequest("x", "sb", "refund", "never", 1, "MYR", {"payment_ref": "ch_123"}), 5) == []
+
+
+@pytest.mark.parametrize("wrong", [{"amount": 3100}, {"currency": "usd"}, {"status": "failed"}, {"status": "canceled"}])
+def test_stripe_lookup_refuses_a_refund_that_does_not_match_the_action(wrong):
+    """The intent key alone is not proof: the amount, the currency and the refund's status count too."""
+    fake = FakeStripe()
+    s = _stripe(fake)
+    s.execute(REQ, 5)
+    fake.refunds[0].update(wrong)
+    with pytest.raises(ProviderMismatch, match="re_1"):
+        s.lookup(REQ, 5)
+
+
+@pytest.mark.parametrize("status", ["pending", "requires_action", "succeeded"])
+def test_stripe_lookup_accepts_a_refund_stripe_has_taken_on(status):
+    fake = FakeStripe()
+    s = _stripe(fake)
+    s.execute(REQ, 5)
+    fake.refunds[0]["status"] = status
+    assert s.lookup(REQ, 5) == "re_1"
+
+
+def test_stripe_lookup_finds_the_good_refund_behind_a_failed_one():
+    fake = FakeStripe()
+    s = _stripe(fake)
+    good = s.execute(REQ, 5)
+    fake.by_key.clear()
+    s.execute(REQ, 5)
+    fake.refunds[0]["status"] = "failed"        # the newest comes first in the list
+    assert s.lookup(REQ, 5) == good
+
+
+def test_stripe_records_leave_out_refunds_that_did_not_stand():
+    """The audit then counts 0 for a refund that failed after Stripe accepted it, and a person looks."""
+    fake = FakeStripe()
+    s = _stripe(fake)
+    s.execute(REQ, 5)
+    fake.refunds[0]["status"] = "failed"
+    assert s.records(REQ, 5) == []
+
+
+@pytest.mark.parametrize("body, exc", [
+    ({"id": "re_9", "amount": 3200, "currency": "myr", "status": "failed"}, ProviderRejected),    # no money moved
+    ({"id": "re_9", "amount": 3200, "currency": "myr", "status": "canceled"}, ProviderRejected),
+    ({"id": "re_9", "amount": 9900, "currency": "myr", "status": "succeeded"}, ProviderUnknown),  # never taken as done
+])
+def test_stripe_execute_checks_the_refund_it_gets_back(body, exc):
+    fake = FakeStripe()
+    fake.script = [httpx.Response(200, json=body)]
+    with pytest.raises(exc, match="re_9"):
+        _stripe(fake).execute(REQ, 5)
+
+
+def test_a_stripe_refund_of_another_amount_goes_to_a_person_and_is_never_sent_again(world):
+    fake = FakeStripe()
+    with connect(world.db_url) as conn:
+        conn.execute("update payments set provider_payment_id = 'ch_123' where sandbox_id = %s and order_id = 'ORD-1001'",
+                     (world.sandbox_id,))
+    provider = FaultyProvider(_stripe(fake), {"lose_reply": 1})
+    a = world.refund_action(3000)
+    crashing = _executor(world.db_url, provider, world.messages, max_steps=1)
+    assert crashing.run(a["id"]).status == "step_limit"      # reply lost: the action is unknown
+    fake.refunds[0]["amount"] = 2000
+    assert _executor(world.db_url, provider, world.messages).run(a["id"]).status == "awaiting_human"
+    assert "re_1" in world.action(a["id"])["last_error"]
+    assert [c.op for c in provider.calls] == ["execute", "lookup"]       # asked once, sent once
+    assert len(fake.refunds) == 1
 
 
 def test_stripe_lost_reply_is_reconciled_with_one_refund(world):
@@ -320,6 +389,41 @@ def test_friendly_error_pages_and_no_stack_traces(web):
     assert c.get("/nope").status_code == 404
 
 
+@pytest.mark.parametrize("path, fields, status", [
+    ("/cases", {"message": "The mug\x00 from ORD-1006 broke."}, 303),       # Postgres text cannot hold a NUL
+    ("/cases", {"csrf": "\u00e9"}, 403),
+    ("/cases", {f"f{i}": "x" for i in range(30)}, 400),
+    ("/break", {"switch": "lose_reply", "shots": "\u00b2"}, 303),           # a digit to str.isdigit(), not to int()
+    ("/break", {"switch": "lose_reply", "shots": "9" * 5000}, 303),
+])
+def test_odd_form_input_is_never_a_server_error(web, path, fields, status):
+    c, csrf = _visitor(web)
+    r = c.post(path, data={"csrf": csrf, **fields})
+    assert r.status_code == status
+    if status == 303 and path == "/cases":
+        assert "The mug\ufffd from ORD-1006 broke." in c.get(r.headers["location"]).text
+
+
+def test_a_cookie_with_odd_bytes_is_a_new_visitor_not_an_error(web):
+    c = TestClient(web.app, base_url="https://testserver")
+    r = c.get("/", headers={"cookie": b"ts_sb=abc.\xe9\xe9"})
+    assert r.status_code == 200 and "ts_sb=" in r.headers["set-cookie"]
+
+
+def test_a_body_without_a_length_is_cut_off_at_the_limit():
+    """A chunked body does not say how long it is. Reading stops at the limit instead of holding all of it."""
+    read = []
+
+    async def receive():
+        read.append(1)
+        return {"type": "http.request", "body": b"x" * 10_000, "more_body": len(read) < 1000}
+
+    request = visitor.Request({"type": "http", "method": "POST", "headers": []}, receive)
+    with pytest.raises(visitor.HTTPException) as e:
+        asyncio.run(visitor.read_form(request))
+    assert e.value.status_code == 413 and len(read) == 2
+
+
 def test_reset_gives_a_fresh_sandbox(web):
     c, csrf = _visitor(web)
     first = c.cookies["ts_sb"]
@@ -363,12 +467,13 @@ def test_trusted_proxy_hops_must_be_a_small_whole_number(monkeypatch, value):
         load_settings()
 
 
-def test_render_blueprint_trusts_exactly_one_proxy():
-    """One proxy is assumed in front of the Render service (docs/THREAT_MODEL.md). With 0 every visitor
-    would share the proxy's address bucket; with 2 a client could pick its own bucket."""
+def test_render_blueprint_trusts_three_proxy_hops():
+    """On the deployed Render service an ordinary browser visit arrives with three X-Forwarded-For entries:
+    the owner's `visitor_new` log line showed forwarded_for_entries=3 (docs/THREAT_MODEL.md). With fewer
+    hops, visitors would share the address bucket of a Render proxy; with more, a client could pick its own."""
     from twiceshy.config import ROOT
     text = (ROOT / "render.yaml").read_text(encoding="utf-8")
-    assert re.search(r'- key: TRUSTED_PROXY_HOPS\s.*\n\s+value: "1"', text)
+    assert re.search(r'- key: TRUSTED_PROXY_HOPS\s.*\n\s+value: "3"', text)
 
 
 def _scope(headers, client=("198.51.100.9", 4321)):
@@ -388,6 +493,19 @@ def test_client_address_trusts_only_the_configured_proxy_hops(hops, headers, cli
     scope = _scope(headers)
     visitor.apply_proxy_hops(scope, hops)
     assert scope["client"][0] == client
+
+
+@pytest.mark.parametrize("fwd, proto, scheme", [
+    ("203.0.113.7, 10.0.0.1, 10.0.0.2", "https", "https"),                 # one value kept for the whole chain
+    ("6.6.6.6, 203.0.113.7, 10.0.0.1, 10.0.0.2", "http, https", "https"),  # the client's own entry is on the left
+    ("203.0.113.7, 10.0.0.1, 10.0.0.2", "gopher", "http"),
+    ("203.0.113.7", "https", "http"),                                      # did not come through all proxies
+])
+def test_proxies_that_keep_one_scheme_for_the_whole_chain(fwd, proto, scheme):
+    """Every proxy appends to X-Forwarded-For, but many pass a single X-Forwarded-Proto along."""
+    scope = _scope([("X-Forwarded-For", fwd), ("X-Forwarded-Proto", proto)])
+    visitor.apply_proxy_hops(scope, 3)
+    assert scope["scheme"] == scheme
 
 
 @pytest.mark.parametrize("hops, proto, scheme", [
@@ -435,11 +553,13 @@ def test_new_visitor_log_counts_forwarded_entries_without_addresses(web, monkeyp
     root.addHandler(caplog.handler)
     try:
         TestClient(web.app, base_url="https://testserver").get(
-            "/", headers={"X-Forwarded-For": "10.9.9.9, 203.0.113.7"})
+            "/", headers={"X-Forwarded-For": "10.9.9.9, 203.0.113.7", "X-Forwarded-Proto": "https"})
     finally:
         root.removeHandler(caplog.handler)
     lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("visitor_new")]
     assert lines and "forwarded_for_entries=2" in lines[0]
+    # With no proto entry at all, the app could not tell that a visit used HTTPS.
+    assert "forwarded_proto_entries=1" in lines[0]
     assert "203.0.113" not in lines[0] and "10.9.9.9" not in lines[0]
 
 

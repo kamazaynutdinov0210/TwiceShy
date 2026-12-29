@@ -59,6 +59,16 @@ def test_check_again_finds_the_refund_and_finishes_the_case(flow, world):
     assert moved["detail"]["resolved"] == "found_at_provider"
 
 
+def test_check_again_does_not_accept_a_refund_of_another_amount(flow, world):
+    case, refund = _waiting_refund(flow, world, {"lose_reply": 1, "lookup_down": True})
+    world.faults["lookup_down"] = False
+    with connect(world.db_url) as conn:
+        conn.execute("update sim.refunds set amount_minor = 100 where sandbox_id = %s", (world.sandbox_id,))
+    assert pipeline.check_again(world.db_url, refund["id"], _providers(world), by=BY, timeout=5) == "cannot_tell"
+    assert world.action(refund["id"])["state"] == "awaiting_human"
+    assert "does not match" in flow.events(case, kind="resolve")[-1]["detail"]["reason"]
+
+
 def test_check_again_when_the_provider_has_nothing_leaves_it_with_the_person(flow, world):
     case, refund = _waiting_refund(flow, world, {"timeout_before_send": 1, "lookup_down": True})
     assert world.refunds_made() == 0

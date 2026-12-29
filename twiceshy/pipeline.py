@@ -19,7 +19,7 @@ from .agents.tools import TOOL_DEFS, ToolBox
 from .db import connect
 from .llm import LLM, LLMError, LLMResponse
 from .policy import OrderFacts, decide_refund
-from .providers.base import ActionRequest
+from .providers.base import ActionRequest, ProviderMismatch
 from .recording import NoRecording
 from .states import CASE_TRANSITIONS, MONEY_AT_RISK, PERSON_CASE_TRANSITIONS, TERMINAL, IllegalTransition
 
@@ -183,7 +183,8 @@ def check_again(db_url: str, action_id, providers: dict, *, by: str, timeout: fl
       found        the provider holds the change: the action is marked succeeded and the case goes on
                    (after a refund, the customer reply is queued as usual)
       absent       the provider has no record: the action stays with the person
-      cannot_tell  the provider still cannot answer: the action stays with the person
+      cannot_tell  the provider still cannot answer, or holds a record that does not match the action
+                   (another amount, or a refund that failed): the action stays with the person
       moved_on     the action or its case no longer waits for a person: nothing was asked or changed"""
     with connect(db_url) as conn:
         a = conn.execute("""select a.*, c.status as case_status from actions a join cases c on c.id = a.case_id
@@ -195,8 +196,10 @@ def check_again(db_url: str, action_id, providers: dict, *, by: str, timeout: fl
         ref = providers[a["type"]].lookup(ActionRequest.from_action(a), timeout)
     except Exception as e:  # cannot tell, exactly as in reconciliation: never retried blindly
         error = f"{type(e).__name__}: {e}"[:300]
-        _log_check(db_url, a, by, {"result": "cannot_tell", "error": error,
-                                   "reason": f"the provider still cannot say whether the {what} happened"})
+        reason = (f"the provider holds a {what} for this action that does not match it"
+                  if isinstance(e, ProviderMismatch) else
+                  f"the provider still cannot say whether the {what} happened")
+        _log_check(db_url, a, by, {"result": "cannot_tell", "error": error, "reason": reason})
         return "cannot_tell"
     if not ref:
         _log_check(db_url, a, by, {"result": "absent",

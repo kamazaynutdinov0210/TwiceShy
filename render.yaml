@@ -16,7 +16,7 @@ services:
         value: replay
       - key: PAYMENTS_PROVIDER   # sim = simulated payments; stripe needs STRIPE_SECRET_KEY (test mode)
         value: sim
-      - key: TRUSTED_PROXY_HOPS  # Render's proxy appends the client address to X-Forwarded-For: trust that one
+      - key: TRUSTED_PROXY_HOPS  # X-Forwarded-For entries Render adds to a browser visit (see docs/THREAT_MODEL.md)
         value: "3"
       - key: WORKER_PROCESSES
         value: "2"

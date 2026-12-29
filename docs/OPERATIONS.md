@@ -26,7 +26,9 @@ First deploy, in order:
    empty database; 006 to 009 on a database that already has 001 to 005), then `supervisor_started workers=2`. `/healthz` answers 200 and lists `001_init.sql` to
    `009_person_resolution.sql` under `migrations`.
 4. **Check the proxy setting.** Open the site once in a new browser session and find its `visitor_new` log line.
-   `forwarded_for_entries` should equal `TRUSTED_PROXY_HOPS` (1 on Render). Why this matters:
+   `forwarded_for_entries` should equal `TRUSTED_PROXY_HOPS` (3 on Render). `forwarded_proto_entries` should be at
+   least 1: with 0, the app cannot tell that the visit used HTTPS, and sends neither HSTS nor `Secure` cookies.
+   A line with 0 `forwarded_for_entries` is a request that did not come through the proxies. Why this matters:
    [THREAT_MODEL.md](THREAT_MODEL.md#2-abuse-and-running-out-of-shared-resources).
 5. **Keep it awake.** Render's free plan stops a service that gets no traffic for a while, and the workers stop
    with it. [keep-awake.yml](../.github/workflows/keep-awake.yml) requests `/healthz` every 10 minutes once the
@@ -58,7 +60,7 @@ not a test-mode key, an unknown provider name or a bad `TRUSTED_PROXY_HOPS` stop
 | `RECORDINGS_DIR` | `recordings/` | The recorded model runs that replay plays back |
 | `PAYMENTS_PROVIDER` | `sim` | `sim` (simulated, in the database) or `stripe` |
 | `STRIPE_SECRET_KEY` | none | Needed for `stripe`. Only a test-mode key (`sk_test_` or `rk_test_`) is accepted |
-| `TRUSTED_PROXY_HOPS` | `0` | Proxies in front of the app that append to `X-Forwarded-For`; a whole number from 0 to 5. 1 on Render |
+| `TRUSTED_PROXY_HOPS` | `0` | Proxies in front of the app that append to `X-Forwarded-For`; a whole number from 0 to 5. 3 on Render |
 | `WORKER_PROCESSES` | `2` | Worker processes the supervisor keeps running. With 1, "Kill a worker process now" is always refused |
 | `WORKER_LEASE_SECONDS` | `20` | The lease on a claimed job and on an action being executed. Must be more than twice `PROVIDER_TIMEOUT_SECONDS` |
 | `PROVIDER_TIMEOUT_SECONDS` | `5` | Timeout of one provider call, for the workers and for "Check provider again" |
@@ -114,9 +116,15 @@ numbered file instead.
 | `worker_last_beat_s` | Seconds since the most recent of those heartbeats |
 | `model`, `payments` | The configured model and payment providers |
 
-The status is 200 only when the database answers and at least one worker is alive; otherwise 503. Workers beat
+| `backlog` | Visitors' work that waits: `jobs_due` and `oldest_due_job_s` (how long the oldest has waited), `jobs_running`, `jobs_dead`, `actions_unknown` (waiting for reconciliation) and `actions_awaiting_human` |
+
+`GET /livez` answers `{"alive": true}` whenever the web process runs. It asks neither the database nor the workers,
+so it says nothing about whether work gets done.
+
+`/healthz` answers 200 only when the database answers and at least one worker is alive; otherwise 503. Workers beat
 every 5 s, so a 503 with `workers_alive: 0` means no worker has run for 30 s: look for `worker_exited`,
-`config_error` and `worker_loop_error` in the log. `/healthz` does not call the model or the payment provider.
+`config_error` and `worker_loop_error` in the log. The backlog never changes the status: restarting the service would
+not make it smaller. A growing `oldest_due_job_s` means the workers do not keep up. `/healthz` does not call the model or the payment provider.
 Render uses it as the health check, and the keep-awake workflow requests it.
 
 The Break-it page's **Worker processes** table shows the latest heartbeat rows: process id, host, age and exit
@@ -156,7 +164,7 @@ as well; after a Break-it database blip, that is expected.
 | `action_checked_again` | INFO | "Check provider again": `result=found`, `absent`, `cannot_tell` or `moved_on` | |
 | `action_closed_as_failed` | INFO | "Close as failed" | |
 | `sandbox_reset` | INFO | A visitor reset their sandbox (`old=`, `new=`) | |
-| `visitor_new` | INFO | A new visitor sandbox; `forwarded_for_entries=` counts the proxy entries, never the addresses | Compare with `TRUSTED_PROXY_HOPS` after deploy |
+| `visitor_new` | INFO | A new visitor sandbox; `forwarded_for_entries=` and `forwarded_proto_entries=` count the proxy entries, never the addresses | Compare with `TRUSTED_PROXY_HOPS` after deploy |
 | `visitor_error` | ERROR | A page view could not reach the database; the visitor got a 503 page | Check the database |
 | `server_error` | ERROR | An unhandled error in a request (`path=`); the visitor got a 500 page | A bug: reproduce it with the path |
 
@@ -178,7 +186,8 @@ reasons in the code:
   free text while the demo replays recordings; a model that failed or answered invalidly twice; a case limit
   or the daily spend cap; an error in the pipeline; a case that stopped moving for 600 s; a job that died;
 - after an action: the duplicate audit found more or fewer than one provider record;
-- an action in `awaiting_human`: the provider could not say whether it happened (3 lookups failed), the retry
+- an action in `awaiting_human`: the provider could not say whether it happened (3 lookups failed), it holds a
+  record that does not match the action, the retry
   budget of 3 attempts was used up, or the action's job died.
 
 Only the last kind has buttons: the **resolve panel**. It appears when an action is `awaiting_human` and its case
@@ -189,7 +198,9 @@ is `needs_human`.
   - `found`: the provider holds the change. The action becomes `succeeded`, and the case goes on: after a refund,
     the customer reply is queued as usual.
   - `absent`: the provider has no record. The action stays with the person.
-  - `cannot_tell`: the provider still cannot answer. The action stays with the person.
+  - `cannot_tell`: the provider still cannot answer, or it holds a record that does not match the action (another
+    amount, or a Stripe refund that failed or was canceled). The timeline says which. The action stays with the
+    person.
   - `moved_on`: the action or its case no longer waits for a person (a second press, for example). Nothing
     was asked or changed.
 - **Close as failed** marks the action `failed` without calling the provider. When no other action of the case
@@ -243,6 +254,22 @@ date changes. To see it: `select day, cost_usd_micros from daily_spend order by 
 **Refund limits.** Separate from model spend: a refund at or above RM 50.00 waits for a person
 (`AUTO_APPROVE_LIMIT_MINOR`), and so does any refund that would take the automatic approvals of one sandbox past
 RM 200.00 in 24 hours (`AUTO_APPROVE_DAILY_CAP_MINOR`).
+
+## Stripe test-mode check
+
+`uv run python -m twiceshy.stripe_check` (`make stripe-check`) runs the recovery against real Stripe, in test mode. It
+makes a test payment of RM 129.00, has the pipeline propose a RM 60.00 refund (scripted agents, real policy), asks
+you to approve it, and runs it in a worker process that dies right after Stripe accepted it. A new worker process
+then has to find the refund at Stripe. At the end it asks Stripe for every refund on the payment: there must be
+exactly one. It takes about 20 seconds.
+
+It needs the local Postgres (`docker compose up -d`) and `STRIPE_SECRET_KEY`, set by you in the environment or in
+`.env`. Only `sk_test_` and `rk_test_` keys are accepted; a restricted key needs write access to PaymentIntents and
+Refunds. It refuses a database that is not on this computer, and deletes its own sandbox at the end. The test
+payment stays in your Stripe test account.
+
+When every check passes it writes `docs/STRIPE_CHECK.md` with the Stripe ids and the stored events. It holds no key.
+When one fails it writes nothing, says which, and exits with 1.
 
 ## Local checks
 

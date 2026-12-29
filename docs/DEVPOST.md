@@ -66,7 +66,7 @@ interface: replayed recordings of a real model (default, no key), local Ollama, 
 On 36 scripted cases with injected faults (lost replies, timeouts, 429s, a worker dying before or after the
 provider call, a worker stalling past its lease, a database blip while a result is saved, duplicate job delivery,
 rubbish model output, a reviewer objection, a refund request that reaches the provider late, a provider that cannot
-be queried), run for real on 28 December 2026:
+be queried), run for real on 29 December 2026:
 
 | | Duplicate refunds | Duplicate messages | Lost cases | Sent to a human |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ be queried), run for real on 28 December 2026:
 | TwiceShy | 0 | 0 | 0 | 13 |
 
 `make verify` (no keys) also kills a real worker process mid-refund and the whole service mid-refund: in both
-cases reconciliation finds the refund and the provider holds exactly one refund for the intent key. 334 automated
+cases reconciliation finds the refund and the provider holds exactly one refund for the intent key. 379 automated
 tests pass, including 60 runs with a model that returns random and hostile output.
 <!-- results:end -->
 

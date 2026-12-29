@@ -149,7 +149,9 @@ action.
 expired (its worker died). The executor first waits until in-flight requests can have landed
 (`SETTLE_SECONDS`, by default the provider timeout). Then it looks the action up at the provider by its intent
 key, up to 3 times:
-- found: `succeeded`, with the provider's reference;
+- found, with the amount and currency of the action: `succeeded`, with the provider's reference;
+- found, but for another amount or currency, or a Stripe refund that failed or was canceled: `awaiting_human`, with
+  what the provider holds. It is not asked again and never sent again;
 - the provider has no record: `ready` again, and the next attempt carries the same idempotency key;
 - the provider cannot answer: `awaiting_human`. It is never retried blindly.
 
@@ -254,6 +256,7 @@ nothing. The app connects as the table owner. The migrations, one line each:
 | `twiceshy/switches.py` | Break-it switches |
 | `twiceshy/models.py`, `twiceshy/llm.py`, `twiceshy/recording.py`, `twiceshy/record.py` | Model providers, replay and recording |
 | `twiceshy/sandbox.py`, `twiceshy/samples.py` | Sandboxes and the fictional shop; the sample requests |
+| `twiceshy/stripe_check.py` | The recovery check against real Stripe test mode |
 | `twiceshy/scoreboard.py`, `twiceshy/fault_report.py` | The scoreboard and the naive agent; the fault report |
 | `twiceshy/serve.py`, `twiceshy/migrate.py`, `twiceshy/config.py`, `twiceshy/logs.py` | Start-up, migrations, settings, logs |
 | `scripts/verify.py` | `make verify` / `.\verify.ps1`: the 11 checks |

@@ -4,7 +4,8 @@ Rules it enforces (see docs/PLAN.md):
   * `executing` is committed BEFORE the provider is called;
   * one worker per action: a row lock to claim, then a lease that expires;
   * an unknown result is never retried blindly: ask the provider first (reconcile);
-  * found -> succeeded; confirmed absent -> retry with the same idempotency key; can't tell -> human;
+  * found, with the amount we asked for -> succeeded; confirmed absent -> retry with the same idempotency
+    key; can't tell, or found but not matching -> human;
   * refund ceiling re-checked at execution time, under a lock on the order;
   * every call has a timeout; retries are limited, with backoff.
 """
@@ -16,8 +17,8 @@ from dataclasses import dataclass
 from . import events, states
 from .actions import transition
 from .db import connect
-from .providers.base import (ActionRequest, ProviderRateLimited, ProviderRejected,
-                             ProviderUnavailable, ProviderUnknown)
+from .providers.base import (ActionRequest, ProviderMismatch, ProviderRateLimited, ProviderRejected,
+                             ProviderUnknown)
 
 
 class SimulatedCrash(BaseException):
@@ -189,22 +190,25 @@ class Executor:
     def _reconcile(self, action) -> Outcome:
         provider = self.providers[action["type"]]
         req = self._request(action)
-        error = None
+        ref, answered, error = None, False, None
+        reason = "provider could not say whether it happened; not retrying blindly"
         for i in range(self.lookup_retries + 1):
             try:
-                ref = provider.lookup(req, self.provider_timeout)
+                ref, answered = provider.lookup(req, self.provider_timeout), True
                 break
-            except (ProviderUnavailable, ProviderUnknown, Exception) as e:
+            except ProviderMismatch as e:     # asking again would give the same answer
+                error = f"{type(e).__name__}: {e}"
+                reason = "the provider holds a record for this action that does not match it; not sending again"
+                break
+            except Exception as e:
                 error = f"{type(e).__name__}: {e}"
                 if i < self.lookup_retries:
                     time.sleep(self._backoff(i + 1))
-        else:
+        if not answered:
             with connect(self.db_url) as conn, conn.transaction():
                 row = transition(conn, action["id"], "awaiting_human", actor="reconciler",
                                  from_states=("unknown",), fields={"last_error": error},
-                                 detail={"reconciled": "cannot_tell",
-                                         "reason": "provider could not say whether it happened; "
-                                                   "not retrying blindly", "error": error})
+                                 detail={"reconciled": "cannot_tell", "reason": reason, "error": error})
             return Outcome("awaiting_human", detail=error) if row else Outcome("unknown")
 
         with connect(self.db_url) as conn, conn.transaction():

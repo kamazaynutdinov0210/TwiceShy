@@ -41,6 +41,12 @@ class ProviderUnavailable(Exception):
     """A lookup could not answer. We still do not know."""
 
 
+class ProviderMismatch(ProviderUnavailable):
+    """The provider holds a record for this intent key, but not the change we asked for: another amount or
+    currency, or a refund that failed or was canceled. Asking again gives the same answer and sending again
+    is not safe, so a person decides."""
+
+
 class Provider(Protocol):
     name: str
 
@@ -49,9 +55,10 @@ class Provider(Protocol):
 
     def lookup(self, req: ActionRequest, timeout: float) -> str | None:
         """Find the change by intent key. Returns its reference, or None if confirmed absent.
-        Raises ProviderUnavailable if it cannot tell."""
+        Raises ProviderUnavailable if it cannot tell, and ProviderMismatch if the record it finds is not
+        the change we asked for."""
 
     def records(self, req: ActionRequest, timeout: float) -> list[str]:
-        """Every record the provider holds for this intent key. Used by the duplicate audit after
-        success: more than one means the change happened more than once.
+        """Every record the provider holds for this intent key (not refunds that failed or were canceled).
+        Used by the duplicate audit after success: more than one means the change happened more than once.
         Raises ProviderUnavailable if it cannot tell."""

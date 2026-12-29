@@ -1,6 +1,7 @@
 """Executor, state machine and reconciliation. No AI involved."""
 import pytest
 
+from twiceshy.db import connect
 from twiceshy.executor import SimulatedCrash
 
 
@@ -132,6 +133,19 @@ def test_confirmed_absent_retries_with_same_key(world):
     execute_keys = [c.intent_key for c in world.refunds.calls if c.op == "execute"]
     assert execute_keys == [action["intent_key"], action["intent_key"]]
     assert world.refunds_made(action["intent_key"]) == 1
+
+
+def test_a_found_refund_of_another_amount_is_not_taken_as_success(world):
+    """The provider holds a refund for our intent key, but not the one we asked for: a person decides."""
+    a = world.refund_action(3000)
+    world.faults["lose_reply"] = 1
+    assert world.executor(max_steps=1).run(a["id"]).status == "step_limit"
+    with connect(world.db_url) as conn:
+        conn.execute("update sim.refunds set amount_minor = 2000 where sandbox_id = %s", (world.sandbox_id,))
+    assert world.executor().run(a["id"]).status == "awaiting_human"
+    row = world.action(a["id"])
+    assert row["provider_ref"] is None and "2000" in row["last_error"]
+    assert world.refunds_made() == 1
 
 
 def test_unexpected_exception_is_treated_as_unknown(world):

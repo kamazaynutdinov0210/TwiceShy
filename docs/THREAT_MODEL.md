@@ -78,7 +78,9 @@ another Render app counts as a different site and cannot set our cookies. Test:
 
 **HTTPS.** Render ends TLS, and the app sees plain HTTP. Every HTTPS response carries
 `Strict-Transport-Security: max-age=31536000; includeSubDomains`. "HTTPS" here means the scheme that
-Render's proxy reports in `X-Forwarded-Proto`, read only at the trusted position. The header is
+Render's proxies report in `X-Forwarded-Proto`: the entry at the trusted position, or the last one if they
+pass a single value along (test: `test_proxies_that_keep_one_scheme_for_the_whole_chain`). A client that
+forges it changes only its own answers. The header is
 never sent over plain HTTP, where browsers ignore it. It does not ask for HSTS preloading. Tests:
 `test_hsts_is_sent_over_https_only`, `test_https_ended_at_the_proxy_gets_hsts_and_secure_cookies`.
 
@@ -87,12 +89,16 @@ type of the exception. The OpenAPI and docs pages are turned off. Test:
 `test_friendly_error_pages_and_no_stack_traces`.
 - *Accepted for a demo:* two pages are public:
   - `/healthz` shows the database status, the migration names, the number of live workers, the
-    model provider and the payments provider. It shows no secrets.
+    model provider, the payments provider and how much visitor work waits (counts for all
+    visitors together). It shows no secrets.
   - `/break` shows every visitor the worker process ids and their heartbeat times.
 
-**Oversized input.** These limits apply (test: `test_input_size_limits`):
+**Oversized and odd input.** These limits apply (tests: `test_input_size_limits`,
+`test_a_body_without_a_length_is_cut_off_at_the_limit`, `test_odd_form_input_is_never_a_server_error`):
 - a POST with a `Content-Length` over 16 KB gets a 413;
-- a form body is read up to 16 KB, with at most 20 fields;
+- a form body is read up to 16 KB, with at most 20 fields. Reading stops there, also when the client gives no
+  length;
+- a NUL byte, which Postgres text cannot hold, is replaced; other odd input gets a 4xx, not a server error;
 - a customer message is at most 2000 characters.
 
 ## 2. Abuse and running out of shared resources
@@ -100,7 +106,7 @@ type of the exception. The OpenAPI and docs pages are turned off. Test:
 **Which address a request comes from.** Rate limits count per client address. Before Phase 4 the
 address was the first `X-Forwarded-For` entry. The client writes that entry, so anyone could pick a
 fresh address for every request. Now:
-- `TRUSTED_PROXY_HOPS` says how many proxies sit in front of the app. It is 1 in `render.yaml` and
+- `TRUSTED_PROXY_HOPS` says how many proxies sit in front of the app. It is 3 in `render.yaml` and
   0 by default. Only an integer from 0 to 5 is accepted; anything else stops the app at start.
 - Each proxy appends the address that connected to it. The entry that many places from the right
   is the address our outermost proxy saw. Entries further left are ignored, whatever they say.
@@ -116,7 +122,7 @@ Tests:
 - `test_a_forged_forwarded_for_still_counts_against_the_real_client`
 - `test_serve_leaves_forwarded_headers_to_the_app`
 - `test_trusted_proxy_hops_must_be_a_small_whole_number`
-- `test_render_blueprint_trusts_exactly_one_proxy`
+- `test_render_blueprint_trusts_three_proxy_hops`
 
 **Rate limits.** Counts are kept in Postgres in fixed windows, so the limits hold across processes.
 Limits per sandbox and per address stop one visitor from crowding out the others. The global limits
@@ -166,15 +172,19 @@ day.
 - **Addresses are counted one by one.** An IPv6 client usually controls a whole /64 network, so
   the limits per address do not hold it back. The global limits still apply.
 - **Fixed windows allow bursts.** Up to twice a limit can pass around a window boundary.
-- **The number of proxies is an assumption.** No official Render page on this was found. Community
-  reports from 2021 say Render's proxy appends to `X-Forwarded-For` and does not replace it, which
-  is why the first entry cannot be trusted. Getting the setting wrong has two effects:
-  - Too low, for example a CDN in front of Render with the setting still at 1: all visitors behind
-    the same outer proxy share one address bucket. This is stricter, but not forgeable.
+- **The number of proxies comes from one observation.** No official Render page on this was found.
+  After the deploy, an ordinary browser visit was logged with `forwarded_for_entries=3`, so the
+  setting is 3. Render could change its proxies without notice. Community reports from 2021 say
+  its proxy appends to `X-Forwarded-For` and does not replace it, which is why the first entry
+  cannot be trusted. Getting the setting wrong has two effects:
+  - Too low: all visitors behind the same outer proxy share one address bucket. This is stricter,
+    but not forgeable.
   - Too high: a client could choose its own bucket.
 
   Check after deploy: the `visitor_new` log line records `forwarded_for_entries`, the number of
   entries without any address. For an ordinary browser it should equal `TRUSTED_PROXY_HOPS`.
+  `forwarded_proto_entries` must be at least 1. With 0, the app takes the visit for plain HTTP and
+  sends neither HSTS nor `Secure` cookies. That has not been checked on Render yet.
   Test: `test_new_visitor_log_counts_forwarded_entries_without_addresses`.
 - **The "Kill the worker mid-action" switch is not covered by the kill limits.** That switch kills
   the worker running the visitor's own refund, and only the case limits bound it. It may fire while
@@ -214,8 +224,12 @@ nothing at or above the limit without a person.
 
 - **Payments.** Payments are simulated by default. The Stripe adapter refuses any key that is not
   a test key, at start (test: `test_stripe_refuses_live_and_missing_keys`). The intent key is sent
-  as the idempotency key, and reconciliation looks it up before any retry. The adapter has only
-  been run against mocked Stripe responses.
+  as the idempotency key, and reconciliation looks it up before any retry. A
+  refund it finds counts only with the right amount and currency, and not if Stripe marked it failed or
+  canceled (test: `test_stripe_lookup_refuses_a_refund_that_does_not_match_the_action`). The adapter
+  has only been run against a fake Stripe, until the owner runs `python -m twiceshy.stripe_check`. That
+  command takes the key from the environment only, passes it to its worker processes the same way,
+  and never prints it (test: `test_the_whole_check_with_a_worker_that_really_dies`).
 - **Outbox.** The outbox is mounted at the public path `/outbox`, and every call needs a bearer
   token, compared in constant time. The token is `OUTBOX_TOKEN`, random at each start unless set.
   Visitors cannot send messages directly (test: `test_outbox_needs_the_token_and_has_no_idempotency`).

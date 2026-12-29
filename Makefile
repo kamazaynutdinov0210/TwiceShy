@@ -1,5 +1,5 @@
 # TwiceShy. Everything here works with no API keys and no paid services.
-.PHONY: verify test run db scoreboard fault-report record
+.PHONY: verify test run db scoreboard fault-report stripe-check record
 
 verify:        ## tests, scoreboard, migrations, app, sample case, worker kill, image, audit, secret scan
 	uv run python scripts/verify.py
@@ -18,6 +18,9 @@ scoreboard:
 
 fault-report:  ## new scoreboard run, then docs/FAULT_REPORT.md from it
 	uv run python -m twiceshy.fault_report
+
+stripe-check:  ## lose a refund's result against real Stripe test mode and recover it (needs your sk_test_ key)
+	uv run python -m twiceshy.stripe_check
 
 record:        ## re-record real model outputs with the free local model (needs Ollama)
 	uv run python -m twiceshy.record --provider ollama --model qwen3.5:4b

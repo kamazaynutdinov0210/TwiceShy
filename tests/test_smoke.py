@@ -45,3 +45,46 @@ def test_health_page(db_url, live_worker):
     assert r.json()["db"] == "ok"
     assert "001_init.sql" in r.json()["migrations"]
     assert "TwiceShy" in client.get("/").text
+
+
+def test_livez_answers_without_the_database_or_a_worker(db_url, monkeypatch):
+    """Liveness is about this process only. Readiness, with the database and the workers, is /healthz."""
+    from fastapi.testclient import TestClient
+    from twiceshy.web import app as web
+
+    def down(*args):
+        raise OSError("database down")
+    monkeypatch.setattr(web, "connect", down)
+    monkeypatch.setattr(web.visitor, "resolve_sandbox", down)      # and it opens no visitor sandbox
+    client = TestClient(web.app)
+    assert (client.get("/livez").status_code, client.get("/livez").json()) == (200, {"alive": True})
+    assert client.get("/healthz").status_code == 503
+
+
+def test_health_page_shows_the_backlog_of_visitor_work_only(db_url, live_worker):
+    from fastapi.testclient import TestClient
+    from twiceshy import actions, cases, jobs, sandbox
+    from twiceshy.web.app import app
+
+    client = TestClient(app)
+    before = client.get("/healthz").json()["backlog"]
+    visitor, test = sandbox.create_sandbox(db_url, "visitor"), sandbox.create_sandbox(db_url, "test")
+    try:
+        with connect(db_url) as conn:
+            for sid in (visitor, test):
+                case = cases.create_case(conn, sid, sandbox.SHOP_ID, "Broken.", "ORD-1001")
+                a, _ = actions.propose_refund(conn, case, 100, actor="test")
+                actions.mark_ready(conn, a["id"], actor="test")
+                conn.execute("update actions set state = 'executing' where id = %s", (a["id"],))
+                conn.execute("update actions set state = 'unknown' where id = %s", (a["id"],))
+                job = jobs.enqueue(conn, sid, "reconcile", action_id=a["id"])
+                conn.execute("update jobs set run_at = now() - interval '90 seconds' where id = %s", (job["id"],))
+        r = client.get("/healthz")
+        got = r.json()["backlog"]
+        assert got["jobs_due"] == before["jobs_due"] + 1
+        assert got["actions_unknown"] == before["actions_unknown"] + 1
+        assert got["oldest_due_job_s"] >= 90
+        assert r.status_code == 200          # a backlog is shown, it does not take the service down
+    finally:
+        sandbox.purge_sandbox(db_url, visitor)
+        sandbox.purge_sandbox(db_url, test)

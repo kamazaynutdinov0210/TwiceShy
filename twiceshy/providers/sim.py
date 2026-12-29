@@ -6,7 +6,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from ..db import connect
-from .base import ActionRequest, ProviderRejected, ProviderUnavailable, ProviderUnknown
+from .base import ActionRequest, ProviderMismatch, ProviderRejected, ProviderUnavailable, ProviderUnknown
 
 
 def _timeout(conn, timeout: float):
@@ -57,18 +57,28 @@ class SimRefundProvider:
             raise ProviderUnknown(f"sim provider error: {type(e).__name__}") from e
 
     def lookup(self, req: ActionRequest, timeout: float) -> str | None:
-        found = self.records(req, timeout)
-        return found[0] if found else None
+        found = self._matching(req, timeout)
+        for r in found:
+            if (r["amount_minor"], r["currency"]) == (req.amount_minor, req.currency):
+                return r["id"]
+        if found:
+            r = found[0]
+            raise ProviderMismatch(f"the provider holds refund {r['id']} for this intent key, but it is for "
+                                   f"{r['amount_minor']} {r['currency']}, not {req.amount_minor} {req.currency}")
+        return None
 
     def records(self, req: ActionRequest, timeout: float) -> list[str]:
+        return [r["id"] for r in self._matching(req, timeout)]
+
+    def _matching(self, req: ActionRequest, timeout: float) -> list[dict]:
         # Like Stripe: list refunds for the charge, then match metadata.intent_key in our code.
         try:
             with connect(self.db_url) as conn:
                 _timeout(conn, timeout)
                 rows = conn.execute(
-                    "select id, metadata from sim.refunds where sandbox_id = %s and charge_id = %s"
+                    "select id, amount_minor, currency, metadata from sim.refunds where sandbox_id = %s and charge_id = %s"
                     " order by created_at",
                     (req.sandbox_id, req.payload["payment_ref"])).fetchall()
         except psycopg.OperationalError as e:
             raise ProviderUnavailable(f"sim lookup failed: {type(e).__name__}") from e
-        return [r["id"] for r in rows if r["metadata"].get("intent_key") == req.intent_key]
+        return [r for r in rows if r["metadata"].get("intent_key") == req.intent_key]

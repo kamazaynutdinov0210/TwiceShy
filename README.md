@@ -31,7 +31,8 @@ message is caught and sent to a person (exactly what is guaranteed is in [What i
    `proposed → awaiting_approval → ready → executing → succeeded | failed | unknown`.
    `executing` is committed **before** the provider is called. Every change is written to an append-only event log.
 3. An **unknown** result (timeout, lost reply, crash) is never retried blindly. The executor asks the provider
-   first: found → succeeded; confirmed absent → retry with the same key; cannot tell → a human.
+   first: found, with the right amount → succeeded; confirmed absent → retry with the same key; cannot tell, or
+   found but not matching → a human.
 4. Two workers never run the same action: a row lock to claim it, then an expiring lease.
 5. The refund ceiling (paid minus already refunded or in flight) is checked by the policy and again at
    execution time under a lock on the order.
@@ -122,13 +123,15 @@ stateDiagram-v2
 | Payments: simulated / Stripe test mode | [twiceshy/providers/sim.py](twiceshy/providers/sim.py), [twiceshy/providers/stripe.py](twiceshy/providers/stripe.py) |
 | Outbox service (HTTP, deliberately no idempotency) | [twiceshy/outbox_service.py](twiceshy/outbox_service.py) |
 | Break-it switches, supervisor, worker | [twiceshy/switches.py](twiceshy/switches.py), [twiceshy/supervisor.py](twiceshy/supervisor.py), [twiceshy/worker.py](twiceshy/worker.py) |
+| Recovery check against real Stripe test mode | [twiceshy/stripe_check.py](twiceshy/stripe_check.py) |
 | Scoreboard and the naive agent | [twiceshy/scoreboard.py](twiceshy/scoreboard.py) |
 | Fault report generated from a stored run | [twiceshy/fault_report.py](twiceshy/fault_report.py), [docs/FAULT_REPORT.md](docs/FAULT_REPORT.md) |
 
 More detail, read from the code:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (processes, a case step by step, the executor, the safety net),
 [docs/FAULTS.md](docs/FAULTS.md) (every injectable fault and the path through it),
-[docs/BENCHMARK.md](docs/BENCHMARK.md) (the scoreboard and how to reproduce it) and
+[docs/BENCHMARK.md](docs/BENCHMARK.md) (the scoreboard and how to reproduce it),
+[docs/BUSINESS.md](docs/BUSINESS.md) (who might need it, untested prices, what is missing for real merchants) and
 [docs/OPERATIONS.md](docs/OPERATIONS.md) (deploy, environment variables, migrations, health checks, logs, cases
 that wait for a person, rate limits and the spend cap).
 
@@ -277,6 +280,7 @@ Where each injected fault comes from, and its path through the state machine ste
 | Same job delivered twice at the same moment | Row lock + lease: one executes, the other sees busy/done | `test_concurrency.py`, Break-it, scoreboard |
 | Provider cannot be queried | Never retried blindly: `awaiting_human` | `test_executor.py`, `test_break_it_faults.py`, Break-it, scoreboard |
 | An action waits for a person | **Check provider again**: one lookup by the intent key, never a second call; found → `succeeded` and the case goes on. **Close as failed**: no provider call; the case is closed. The database lets only a person's resolution move such an action, and never back to `ready` | `test_resolve.py` |
+| The provider's record does not match (another amount, or a Stripe refund that failed or was canceled) | Not taken as success and never sent again: `awaiting_human`, with what the provider holds | `test_executor.py`, `test_resolve.py`, `test_runtime.py` |
 | Provider 429 | Back to `ready` with backoff, same key | `test_executor.py`, Break-it |
 | Provider definitely refuses | `failed`, case to a human | `test_executor.py` |
 | Amount above what was paid | Policy rejects; executor re-checks the ceiling under a lock | `test_policy.py`, `test_agents_pipeline.py` |
@@ -351,8 +355,8 @@ free plan has no background-worker service, which is why the workers live inside
 
 The migrations are `migrations/001` to `009`, each applied once and recorded in `schema_migrations`. 006 to 009
 came with the demo runtime (worker process ids, sample cases, scoreboard details), the duplicate audit, the git
-commit of a scoreboard run, and the person-only resolution of actions that wait for one. They have not been run
-on Supabase yet: the first start after deploy applies them, and `/healthz` then lists all nine. Deploy steps,
+commit of a scoreboard run, and the person-only resolution of actions that wait for one. Each
+start applies the ones a database does not have yet, and `/healthz` then lists all nine. Deploy steps,
 every environment variable, the log lines to watch and how to handle cases that wait for a person:
 [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
@@ -363,7 +367,8 @@ service running all month uses about 744 of the free plan's 750 hours.
 
 ## Production checks
 
-- `/healthz` checks the database and that a worker process sent a heartbeat in the last 30 s (503 otherwise).
+- `/healthz` checks the database and that a worker process sent a heartbeat in the last 30 s (503 otherwise), and
+  shows how much work waits. `/livez` only says that the web process answers.
 - Logs are `event key=value` lines with case, action and job IDs; no customer text; secrets are redacted.
 - Every model call is logged as an event (agent, model, tokens in and out, latency, cost, error if any); the
   case page lists them with totals. In replay the cost is $0 and the latency is playback time.
@@ -374,7 +379,7 @@ service running all month uses about 744 of the free plan's 750 hours.
   spend cap.
 - Rate limits per visitor, per client address and for all visitors together (new sandboxes, resets included;
   new cases; worker kills). The client address comes from `X-Forwarded-For` only at the position the trusted
-  proxies write (`TRUSTED_PROXY_HOPS`, 1 on Render), so a forged entry changes nothing. Addresses are only
+  proxies write (`TRUSTED_PROXY_HOPS`, 3 on Render), so a forged entry changes nothing. Addresses are only
   stored as a keyed hash.
 - "Kill a worker process now" never kills the last healthy worker, even when two visitors press it at once.
 - What is and is not protected, with the test for each: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
@@ -383,21 +388,27 @@ service running all month uses about 744 of the free plan's 750 hours.
 
 ## Limitations
 
-- **The Stripe adapter has not been run against real Stripe.** It is tested against mocked Stripe responses
-  only, until the owner runs it with their own test-mode key (`PAYMENTS_PROVIDER=stripe`). Seeding real Stripe
-  test charges for each visitor sandbox is not built; with Stripe enabled, the sandbox payments would need to
-  reference real test charges.
+- **The Stripe adapter has not been run against real Stripe yet.** It is tested against a fake Stripe only.
+  `uv run python -m twiceshy.stripe_check` runs the whole recovery against Stripe's test mode with your own
+  test key and writes `docs/STRIPE_CHECK.md`; until that file exists, real Stripe is unproven. See
+  [docs/OPERATIONS.md](docs/OPERATIONS.md#stripe-test-mode-check).
+- `PAYMENTS_PROVIDER=stripe` is not useful for the visitor demo: its orders are paid with simulated charges, which
+  Stripe does not know, so it would refuse every refund. Real test charges per sandbox are not built.
+- `succeeded` means Stripe accepted the refund. There is no webhook, so a refund that fails after the duplicate
+  audit (60 s later) is not noticed.
 - The public demo replays a small local model's recorded answers. Its judgement is weaker than a frontier
   model's, and replay cannot answer free text. Live models were not run for this submission because no API key
   was used; the OpenRouter and Claude clients are tested with mocked responses.
 - The scoreboard uses scripted agent decisions, and fast-forwards lease expiry after a crash.
+- There is no login and there are no merchant accounts. A signed cookie gives each visitor a sandbox of their own, and
+  whoever holds that cookie can approve its refunds.
 - One shared worker pool serves every visitor. "Kill worker" kills a real process that may be doing another
   visitor's work; that work is recovered by leases, but it may take about 20 s longer. "Kill now" never
   kills the last healthy worker and is limited for all visitors together.
 - The global rate limits protect the database and the workers, not availability: someone with enough
   addresses can use them up, and new visitors then wait until the window ends. Page views are not rate
-  limited. The number of proxies in front of the app on Render is an assumption to check after deploy
-  (see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)).
+  limited. The number of proxies in front of the app on Render was read from one browser visit's log line,
+  not from Render's documentation (see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)).
 - A new visitor sandbox is a copy of eight fictional orders; heavy traffic is limited by rate limits, not by
   autoscaling. The Render free plan sleeps after 15 minutes idle, so the first visit can take about a minute.
 - No duplicate refund depends on the provider honouring idempotency keys and offering a lookup. The outbox

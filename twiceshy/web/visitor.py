@@ -56,7 +56,7 @@ def unsign(signed: str | None) -> str | None:
         return None
     value, mac = signed.rsplit(".", 1)
     good = hmac.new(SECRET, value.encode(), hashlib.sha256).hexdigest()[:32]
-    return value if hmac.compare_digest(mac, good) else None
+    return value if hmac.compare_digest(mac.encode(), good.encode()) else None
 
 
 def _header_entries(scope: dict, name: bytes) -> list[str]:
@@ -72,24 +72,37 @@ def forwarded_for(scope: dict) -> list[str]:
     return _header_entries(scope, b"x-forwarded-for")
 
 
+def forwarded_proto(scope: dict) -> list[str]:
+    return _header_entries(scope, b"x-forwarded-proto")
+
+
 def apply_proxy_hops(scope: dict, hops: int) -> None:
     """Set the request's client address and scheme, trusting only the `hops` proxies in front of us.
 
     Each proxy appends the address that connected to it to X-Forwarded-For, after whatever was already
     there. So the entry `hops` places from the right was written by our outermost proxy; everything to
-    its left is the client's own text and is ignored, however it looks. X-Forwarded-Proto is read at
-    the same position. With 0 hops both headers are ignored and the TCP peer is the client. With fewer
-    entries than hops the request did not pass through all our proxies, and the TCP peer is kept.
-    On Render one proxy is assumed (TRUSTED_PROXY_HOPS=1 in render.yaml); docs/THREAT_MODEL.md says
-    how to check that after deploy."""
+    its left is the client's own text and is ignored, however it looks. With 0 hops both headers are
+    ignored and the TCP peer is the client. With fewer entries than hops the request did not pass
+    through all our proxies, and the TCP peer is kept.
+
+    X-Forwarded-Proto is read at the same position. Many proxies do not append to it but pass one value
+    along: then the last entry counts, if X-Forwarded-For shows that the request came through all of them.
+    A client that forges it changes only the HSTS header and the Secure flag of its own answers.
+
+    On Render three X-Forwarded-For entries reach the app (TRUSTED_PROXY_HOPS=3 in render.yaml), as the
+    `visitor_new` log line shows; docs/THREAT_MODEL.md says how to check that after a deploy."""
     if hops <= 0:
         return
     fwd = forwarded_for(scope)
     if len(fwd) >= hops:
         scope["client"] = (fwd[-hops], 0)
-    proto = [p.lower() for p in _header_entries(scope, b"x-forwarded-proto")]
-    if len(proto) >= hops and proto[-hops] in ("http", "https"):
-        scope["scheme"] = proto[-hops]
+    proto = [p.lower() for p in forwarded_proto(scope)]
+    if len(proto) >= hops:
+        scheme = proto[-hops]
+    else:
+        scheme = proto[-1] if proto and len(fwd) >= hops else ""
+    if scheme in ("http", "https"):
+        scope["scheme"] = scheme
 
 
 def client_ip_bucket(request: Request) -> str:
@@ -139,14 +152,21 @@ def csrf_token(request: Request) -> str:
 
 
 async def read_form(request: Request, max_bytes: int = 16_384) -> dict:
-    body = await request.body()
-    if len(body) > max_bytes:
-        raise HTTPException(status_code=413, detail="Request too large.")
-    return {k: v[0] for k, v in parse_qs(body.decode("utf-8", "replace"), max_num_fields=20).items()}
+    """The posted fields. Whatever a client sends gives a dict or a 4xx, never a server error."""
+    body = b""
+    async for chunk in request.stream():      # a chunked body has no length to check beforehand
+        body += chunk
+        if len(body) > max_bytes:
+            raise HTTPException(status_code=413, detail="Request too large.")
+    try:
+        fields = parse_qs(body.decode("utf-8", "replace"), max_num_fields=20)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="That form has too many fields.")
+    return {k: v[0].replace("\x00", "\ufffd") for k, v in fields.items()}      # Postgres text cannot hold a NUL
 
 
 def check_csrf(request: Request, form: dict) -> None:
     cookie = request.cookies.get(CSRF_COOKIE, "")
     sent = form.get("csrf", "")
-    if not cookie or not hmac.compare_digest(cookie, sent):
+    if not cookie or not hmac.compare_digest(cookie.encode(), sent.encode()):
         raise HTTPException(status_code=403, detail="The form expired or came from another site. Reload the page and try again.")

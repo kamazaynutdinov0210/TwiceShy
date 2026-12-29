@@ -14,6 +14,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -116,11 +117,15 @@ def throwaway_db():
 
 @check("test suite")
 def tests():
-    r = sh([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], env=base_env(LLM_PROVIDER="scripted"))
+    # A temp folder of its own: pytest's shared one can hold a link that Windows refuses to delete, and pytest
+    # then exits with an error after every test has passed.
+    with tempfile.TemporaryDirectory(prefix="twiceshy-verify-", ignore_cleanup_errors=True) as tmp:
+        r = sh([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--basetemp", str(Path(tmp) / "pytest")],
+               env=base_env(LLM_PROVIDER="scripted"))
     last = [l for l in r.stdout.splitlines() if " passed" in l or " failed" in l or " error" in l]
     if r.returncode:
         fails = [l for l in r.stdout.splitlines() if l.startswith(("FAILED", "ERROR"))]
-        return False, (last[-1] if last else r.stdout[-300:]) + " | " + " | ".join(fails[:5])
+        return False, (last[-1] if last else (r.stderr or r.stdout)[-300:]) + " | " + " | ".join(fails[:5])
     return True, last[-1] if last else "ok"
 
 

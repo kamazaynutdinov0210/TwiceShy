@@ -58,8 +58,8 @@ Copied from real runs. Each table names the run it comes from.
 | Ordinary retry loop | 6 | 6 | 8 | 0 |
 | TwiceShy | 0 | 0 | 0 | 13 |
 
-**84 cases, seed 7**, from the fault report's run `56de6a70-53dc-480e-960f-7432183d9f6d` (28 December 2026,
-08:04 to 08:05 UTC, on commit `97cc438`):
+**84 cases, seed 7**, from the fault report's run `99bf895d-3c55-4ef5-a992-b4792cd28fce` (28 December 2026,
+19:40 to 19:41 UTC, on commit `b3766f8`):
 
 | | Duplicate refunds | Duplicate messages | Lost cases | Sent to a person |
 |---|---|---|---|---|

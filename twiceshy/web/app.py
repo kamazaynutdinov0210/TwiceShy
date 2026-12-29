@@ -2,6 +2,7 @@
 and, in the desktop app only, Connections.
 Usage: uvicorn twiceshy.web.app:app"""
 import os
+import re
 import secrets
 import socket
 import uuid
@@ -76,7 +77,7 @@ async def guard(request: Request, call_next):
     path = request.url.path
     if request.method == "POST" and int(request.headers.get("content-length") or 0) > MAX_BODY:
         return _security_headers(request, _error_page(request, 413, "That request is too large."))
-    is_page = not (path.startswith(("/static", "/outbox", "/healthz")))
+    is_page = not (path.startswith(("/static", "/outbox", "/healthz", "/livez")))
     if is_page:
         try:
             sid, new = visitor.resolve_sandbox(DB, request)
@@ -88,7 +89,8 @@ async def guard(request: Request, call_next):
                 request, 503, "The demo database is not reachable right now. Try again shortly."))
         if new:   # the entry count (never an address) shows how many proxies really sit in front
             log.info(logs.kv("visitor_new", sandbox=sid,
-                             forwarded_for_entries=len(visitor.forwarded_for(request.scope))))
+                             forwarded_for_entries=len(visitor.forwarded_for(request.scope)),
+                             forwarded_proto_entries=len(visitor.forwarded_proto(request.scope))))
         request.state.sandbox_id = sid
         request.state.csrf = visitor.csrf_token(request)
     response = await call_next(request)
@@ -104,7 +106,7 @@ async def guard(request: Request, call_next):
 
 
 def _error_page(request: Request, status: int, message: str) -> Response:
-    if request.url.path.startswith(("/outbox", "/healthz")) or "json" in request.headers.get("accept", ""):
+    if request.url.path.startswith(("/outbox", "/healthz", "/livez")) or "json" in request.headers.get("accept", ""):
         return JSONResponse({"error": message}, status_code=status)
     return templates.TemplateResponse(request, "error.html", {"status": status, "message": message,
                                                               "model": MODEL, "csrf": ""}, status_code=status)
@@ -160,10 +162,33 @@ def _status() -> dict:
             "model": MODEL.provider, "payments": settings.payments_provider}
 
 
+def _backlog() -> dict:
+    """Visitors' work that waits, for a person who watches the service. It does not decide the status code:
+    restarting the service would not make a backlog smaller."""
+    with connect(DB) as conn:
+        j = conn.execute("""select count(*) filter (where j.status = 'queued' and j.run_at <= now())::int due,
+                                   count(*) filter (where j.status = 'running')::int running,
+                                   count(*) filter (where j.status = 'dead')::int dead,
+                                   coalesce(extract(epoch from now() - min(j.run_at)
+                                       filter (where j.status = 'queued' and j.run_at <= now())), 0)::int oldest
+                            from jobs j join sandboxes s on s.id = j.sandbox_id where s.kind = 'visitor'""").fetchone()
+        a = conn.execute("""select count(*) filter (where a.state = 'unknown')::int unknown,
+                                   count(*) filter (where a.state = 'awaiting_human')::int waiting
+                            from actions a join sandboxes s on s.id = a.sandbox_id where s.kind = 'visitor'""").fetchone()
+    return {"jobs_due": j["due"], "oldest_due_job_s": j["oldest"], "jobs_running": j["running"], "jobs_dead": j["dead"],
+            "actions_unknown": a["unknown"], "actions_awaiting_human": a["waiting"]}
+
+
+@app.get("/livez")
+def livez():
+    """This process answers. No database, no worker: that is /healthz."""
+    return {"alive": True}
+
+
 @app.get("/healthz")
 def healthz():
     try:
-        s = _status()
+        s = {**_status(), "backlog": _backlog()}
     except Exception as exc:  # report, do not hide
         return JSONResponse({"db": "error", "error": type(exc).__name__}, status_code=503)
     return JSONResponse(s, status_code=200 if s["worker_alive"] else 503)
@@ -397,7 +422,8 @@ async def break_set(request: Request):
     key = form.get("switch", "")
     if key not in switches.BY_KEY:
         raise StarletteHTTPException(status_code=400, detail="Unknown switch.")
-    shots = int(form["shots"]) if form.get("shots", "").isdigit() else None
+    shots = form.get("shots", "")
+    shots = int(shots) if re.fullmatch("[0-9]{1,3}", shots) else None
     switches.arm(DB, request.state.sandbox_id, key, 0 if form.get("off") else shots)
     return RedirectResponse("/break", status_code=303)
 

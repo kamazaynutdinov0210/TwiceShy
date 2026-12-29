@@ -8,15 +8,19 @@ README says so until the owner runs it with their own test key.
     reply can be found later by listing the charge's refunds.
   * 429 and 409 (a concurrent request with the same idempotency key) mean "nothing happened yet,
     try again later with the same key". 5xx, timeouts and dropped connections mean "unknown":
-    the executor reconciles before trying again."""
+    the executor reconciles before trying again.
+  * A refund counts as done only if its amount and currency are the ones we asked for and Stripe has not
+    marked it failed or canceled. Stripe may still be processing it (pending): that is accepted, not settled.
+    A refund that fails later than the duplicate audit is not noticed, because there is no webhook."""
 import httpx
 
 from ..config import STRIPE_TEST_PREFIXES, ConfigError
-from .base import (ActionRequest, ProviderRateLimited, ProviderRejected, ProviderUnavailable,
-                   ProviderUnknown)
+from .base import (ActionRequest, ProviderMismatch, ProviderRateLimited, ProviderRejected,
+                   ProviderUnavailable, ProviderUnknown)
 
 STRIPE_API = "https://api.stripe.com"
 STRIPE_VERSION = "2026-12-16.endive"
+NOT_REFUNDED = ("failed", "canceled")     # refund statuses that mean the customer did not get the money
 
 
 class StripeRefundProvider:
@@ -46,7 +50,13 @@ class StripeRefundProvider:
         except httpx.HTTPError as e:
             raise ProviderUnknown(f"Stripe connection error: {type(e).__name__}") from e
         if r.status_code == 200:
-            return r.json()["id"]
+            refund = r.json()
+            if refund.get("status") in NOT_REFUNDED:
+                raise ProviderRejected(f"Stripe refund {refund['id']} is {refund['status']}: no money was refunded")
+            wrong = _mismatch(refund, req)
+            if wrong:   # never expected. Not taken as done: the executor looks it up, and a person decides
+                raise ProviderUnknown(f"Stripe answered with refund {refund['id']}, but {wrong}")
+            return refund["id"]
         err = _error(r)
         if r.status_code in (429, 409):
             retry = r.headers.get("Retry-After")
@@ -58,15 +68,21 @@ class StripeRefundProvider:
         raise ProviderRejected(f"Stripe {r.status_code}: {err}")
 
     def lookup(self, req: ActionRequest, timeout: float) -> str | None:
-        for refund_id in self._matching(req, timeout):
-            return refund_id  # the first match is enough: stop paging
+        bad = None
+        for refund in self._matching(req, timeout):
+            wrong = _mismatch(refund, req)
+            if wrong is None:
+                return refund["id"]  # the first good match is enough: stop paging
+            bad = bad or f"Stripe holds refund {refund['id']} for this intent key, but {wrong}"
+        if bad:
+            raise ProviderMismatch(bad)
         return None
 
     def records(self, req: ActionRequest, timeout: float) -> list[str]:
-        return list(self._matching(req, timeout))
+        return [r["id"] for r in self._matching(req, timeout) if r.get("status") not in NOT_REFUNDED]
 
     def _matching(self, req: ActionRequest, timeout: float):
-        """Refund ids on the charge whose metadata carries this intent key, page by page."""
+        """Refunds on the charge whose metadata carries this intent key, page by page."""
         params = {**self._target(req.payload["payment_ref"]), "limit": "100"}
         for _ in range(self.max_pages):
             try:
@@ -78,11 +94,21 @@ class StripeRefundProvider:
             page = r.json()
             for refund in page.get("data", []):
                 if (refund.get("metadata") or {}).get("intent_key") == req.intent_key:
-                    yield refund["id"]
+                    yield refund
             if not page.get("has_more") or not page.get("data"):
                 return
             params["starting_after"] = page["data"][-1]["id"]
         raise ProviderUnavailable("too many refunds to search")
+
+
+def _mismatch(refund: dict, req: ActionRequest) -> str | None:
+    """Why this refund is not the one we asked for, or None if it is."""
+    if refund.get("status") in NOT_REFUNDED:
+        return f"its status is {refund['status']}"
+    got = (refund.get("amount"), str(refund.get("currency")).upper())
+    if got != (req.amount_minor, req.currency):
+        return f"it is for {got[0]} {got[1]}, not {req.amount_minor} {req.currency}"
+    return None
 
 
 def _error(r: httpx.Response) -> str:

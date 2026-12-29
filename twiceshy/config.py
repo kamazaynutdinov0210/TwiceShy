@@ -90,7 +90,7 @@ def load_settings() -> Settings:
     hops = (os.environ.get("TRUSTED_PROXY_HOPS") or "0").strip()
     if hops not in {str(n) for n in range(MAX_PROXY_HOPS + 1)}:
         raise ConfigError(f"TRUSTED_PROXY_HOPS must be a whole number from 0 to {MAX_PROXY_HOPS}: the number "
-                          f"of proxies in front of the app (Render adds 1), got {hops!r}")
+                          f"of proxies in front of the app (3 on Render), got {hops!r}")
 
     return Settings(
         database_url=database_url,
