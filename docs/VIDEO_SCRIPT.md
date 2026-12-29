@@ -3,6 +3,8 @@
 Target length 5:00. Times are cumulative. Record the live URL in a browser window of 1280×800, so the
 sidebar and the page fit side by side.
 
+The produced demo video has its own script and storyboard in [video-production/scripts](../video-production/scripts/narration.md).
+
 **Before recording**
 - Open the live URL a minute early: Render's free plan may be asleep, and the first visit wakes it.
 - Press **Reset my sandbox** on Cases, so the Overview starts empty.

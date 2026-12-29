@@ -9,6 +9,7 @@ __pycache__
 tests
 docs
 rust
+video-production
 *.md
 !README.md
 build

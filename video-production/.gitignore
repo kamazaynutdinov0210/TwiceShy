@@ -1,0 +1,14 @@
+# Tools, models and packages: see documentation/TOOLS.md for how to get them again.
+.tools/
+node_modules/
+# Someone else's video: analysed locally, never published. The two notes files are ours.
+reference/*.wav
+reference/*.txt
+reference/*.mp4
+# Large files that the scripts make again.
+recordings/
+renders/
+audio/*.wav
+assets/generated/
+compositions/public/media/
+audio/.cache/

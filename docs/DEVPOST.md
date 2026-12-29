@@ -94,7 +94,7 @@ Notes for filling in the Devpost form. They are not part of the text above.
 - Story: the sections above, from Problem to What's next, as they are.
 - Try it out: the live Render URL and the GitHub repository. Add them only once both are public and `/healthz`
   answers 200.
-- Video: the walkthrough recorded from [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), as a public link.
+- Video: <https://youtu.be/nizUnZEwEDc>, the finished product demo (2:59, public, [how it was made](../video-production/README.md)).
 - Built with: only what the code uses: python, fastapi, postgresql, supabase, render, docker, pydantic,
   psycopg, jinja2, uvicorn, ollama. Name OpenRouter, Claude and Stripe only with their status (adapters tested
   against mocked responses; not run live for this submission).

@@ -6,8 +6,21 @@ TwiceShy handles refund and order-problem requests for a small online shop and n
 customer twice, even when it crashes, times out or retries. Built for the Zyrelyx Global AI Hackathon
 (December 2026). Fictional shop data, simulated payments by default, Stripe **test mode** only.
 
-- Live demo: _added after deploy_
-- Video: _added after recording_ ([script](docs/VIDEO_SCRIPT.md)) · Devpost text: [docs/DEVPOST.md](docs/DEVPOST.md)
+- Live demo: <https://twiceshy.onrender.com> (free hosting: the first visit can take a minute or two)
+- Video: [Product demo on YouTube](https://youtu.be/nizUnZEwEDc), 2:59 ([walkthrough to follow yourself](docs/VIDEO_SCRIPT.md)) · Devpost text: [docs/DEVPOST.md](docs/DEVPOST.md)
+
+## Product demo
+
+[![TwiceShy product demo: building controlled AI agents](video-production/thumbnails/twiceshy-demo-thumbnail.png)](https://youtu.be/nizUnZEwEDc)
+
+| | |
+|---|---|
+| Watch | [Full video on YouTube](https://youtu.be/nizUnZEwEDc) |
+| Length and format | 2:59, 1920 × 1080, 30 fps, H.264 with AAC sound |
+| Subtitles | English, also in the picture: [SRT](video-production/subtitles/final.srt), [VTT](video-production/subtitles/final.vtt) |
+| Shown in the running app | A refund from request to receipt; a worker process killed in the middle of a refund; a provider that cannot be asked, and a person who decides; a prompt injection; the scoreboard |
+| Not shown | Real Stripe money, and live calls to OpenRouter or Claude: the payments are simulated and the agents replay a recorded run |
+| How it was made | [video-production/](video-production/README.md): script, storyboard, tools and the commands to render it again |
 
 ## The problem
 
