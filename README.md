@@ -432,3 +432,9 @@ SDK, pytest, pip-audit, uv and hatchling, PostgreSQL, Docker, Supabase, Render, 
 (recorded outputs), OpenRouter and Stripe APIs (adapters; Stripe docs used for the refund API). The Mermaid
 diagrams render on GitHub. No templates were used. Core code written in December 2026 with Claude Code as a
 coding assistant.
+
+
+## Contributors
+
+- [Anvar Sayfullaev](https://github.com/Anvar9698)
+- [Kamronbek Zaynutdinov](https://github.com/kamazaynutdinov0210)
