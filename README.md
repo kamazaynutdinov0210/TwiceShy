@@ -451,3 +451,7 @@ coding assistant.
 
 - [Anvar Sayfullaev](https://github.com/Anvar9698)
 - [Kamronbek Zaynutdinov](https://github.com/kamazaynutdinov0210)
+
+## Security and licence
+
+Report a vulnerability privately, as described in [SECURITY.md](SECURITY.md). The code is under the [MIT License](LICENSE).
